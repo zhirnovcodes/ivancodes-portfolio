@@ -1,0 +1,44 @@
+# ivancodes.dev: how the site works
+
+One page: a Windows 95 desktop (solid `#387F81`) with icons. An icon opens a page in a window ("canvas") on top of it.
+Only one canvas is open at a time; opening another closes it.
+
+## URL parameters
+
+| Parameter | Values | Missing |
+|---|---|---|
+| `mobile` | `true` / `false` | Detected: a touch screen with no hover (the same rule as IvanDAW) |
+| `page` | A page id, any letter case | The plain desktop; an unknown id does the same |
+
+Opening and closing a page changes `page`, so links can be shared and the browser's Back button works.
+
+## Pages
+
+The list is `src/pages.ts`. The full page list comes on a separate sheet.
+
+| id | Type | Content |
+|---|---|---|
+| `MyMusic` | plugin | Ivamp |
+
+## Canvas types
+
+All share the frame: grey `#C0C0C0` edges, `#030081` title bar with caption, X at the top right.
+On mobile the title bar and X are bigger and the canvas can't be moved.
+
+| | Folder (not built yet) | Web page (not built yet) | Plugin (built) |
+|---|---|---|---|
+| Content | Icons: links to pages or URLs | HTML page stored in this repo, white background, opened with `?mobile=` | External app, see [plugins.md](plugins.md) |
+| Desktop: position | Centred, draggable | Draggable | Centred, draggable |
+| Desktop: size | Small, fixed | Width from the page, fixed. The visitor can change the height, which only changes the scroll area | The plugin's own size |
+| Desktop: scroll | None | Vertical only | None |
+| Mobile | Shrinks to fit the phone; icons keep their size and re-flow | Fullscreen, vertical scroll | Fullscreen |
+
+## Icons
+
+Original 32×32 pixel art in VGA colours, drawn by `scripts/make-icons.mjs` (`npm run icons`).
+Shown at 96 px on desktop and 64 px on mobile, so every pixel stays square. No Microsoft icons are copied.
+
+## Design sources
+
+Newest wins: this file and the Figma frames, then IvanDAW's `w95.ts`, then `DESIGN.md`.
+`DESIGN.md` is older and differs: teal `#008080`, gradient title bars, several windows at once, a taskbar.

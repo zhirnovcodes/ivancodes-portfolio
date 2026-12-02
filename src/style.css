@@ -1,0 +1,60 @@
+/* Windows 95 look. Colours, bevels and font match IvanDAW (apps/daw/src/panels/w95.ts). */
+@font-face {
+  font-family: 'W95FA';
+  src: url('/fonts/w95fa.woff2') format('woff2'), url('/fonts/w95fa.woff') format('woff');
+  font-display: block;
+}
+:root {
+  --desk: #387f81;
+  --face: #c0c0c0;
+  --light: #ffffff;
+  --hilite: #dfdfdf;
+  --shadow: #808080;
+  --dark: #000000;
+  --title: #030081;
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hilite);
+  --pressed: inset -1px -1px var(--light), inset 1px 1px var(--dark), inset -2px -2px var(--hilite), inset 2px 2px var(--shadow);
+  --icon: 96px; /* whole multiples of 32px only */
+}
+.mobile { --icon: 64px; }
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--desk); }
+body { font: 14px/1.2 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000; -webkit-font-smoothing: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Desktop */
+#desktop { height: 100%; overflow: auto; box-sizing: border-box; padding: 33vh 24px 24px; }
+.icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 40px; }
+.icon { width: 120px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; font-size: 20px;
+  text-align: center; text-decoration: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.icon img { width: var(--icon); height: var(--icon); image-rendering: pixelated; }
+.icon span { padding: 1px 4px; }
+.icon:focus-visible { outline: none; }
+.icon:focus-visible span, .icon:active span { background: var(--title); outline: 1px dotted #fff; outline-offset: -1px; }
+.mobile #desktop { padding: 24px 8px; }
+.mobile .icons { justify-content: flex-start; gap: 20px 8px; }
+.mobile .icon { width: 100px; font-size: 16px; }
+
+/* Window: sizes from the design frame (8px edges, 23px title bar, 18x17 X) */
+.window { position: fixed; left: 0; top: 0; box-sizing: border-box; padding: 8px; background: var(--face); box-shadow: var(--raised); }
+.titlebar { height: 23px; margin-bottom: 8px; padding: 0 3px 0 8px; display: flex; align-items: center; background: var(--title);
+  color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; cursor: default; }
+.titlebar h2 { flex: 1; min-width: 0; margin: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.close { flex: none; display: grid; place-items: center; width: 18px; height: 17px; padding: 0; border: 0; border-radius: 0;
+  color: #000; background: var(--face); box-shadow: var(--raised); cursor: pointer; }
+.close:active { box-shadow: var(--pressed); }
+.close:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.window-body { position: relative; overflow: hidden; }
+.window iframe { display: block; border: 0; transform-origin: 0 0; }
+.window iframe.loading { visibility: hidden; position: absolute; inset: 0; }
+/* The iframe would swallow the pointer while the window is dragged over it. */
+.window.dragging iframe { pointer-events: none; }
+.status { position: absolute; inset: 0; margin: 0; padding: 12px; display: grid; place-items: center; text-align: center; }
+
+/* Mobile: fullscreen, fixed, finger-sized title bar */
+.mobile .window { inset: 0; padding: 3px; display: flex; flex-direction: column; }
+.mobile .titlebar { flex: none; height: 44px; margin-bottom: 3px; padding: 0 4px 0 10px; font-size: 20px; }
+.mobile .close { width: 40px; height: 36px; }
+.mobile .close svg { width: 16px; height: 16px; }
+.mobile .window-body { flex: 1; min-height: 0; }
+.mobile .window iframe { width: 100%; height: 100%; }

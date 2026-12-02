@@ -1,0 +1,16 @@
+/** Plugin → site message, see docs/plugins.md. */
+export interface PluginSize {
+  width: number;
+  height: number;
+}
+
+const MAX = 10_000;
+const ok = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 1 && n <= MAX;
+
+/** The size in a `{ type: 'ivancodes:size', width, height }` message, or undefined for anything else. */
+export function readSize(data: unknown): PluginSize | undefined {
+  if (typeof data !== 'object' || data === null) return undefined;
+  const m = data as Record<string, unknown>;
+  if (m.type !== 'ivancodes:size' || !ok(m.width) || !ok(m.height)) return undefined;
+  return { width: Math.ceil(m.width), height: Math.ceil(m.height) };
+}

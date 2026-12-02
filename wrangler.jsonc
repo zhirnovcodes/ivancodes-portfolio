@@ -1,0 +1,15 @@
+// Cloudflare deploy of the portfolio: https://ivancodes.dev/ (see docs/cloudflare.md).
+// A static-assets-only Worker: no script runs, so every request is a free static asset request.
+// More specific routes win, so /daw* (ivan-daw repo) and /plugins/<name>/* (plugin repos) are not served from here.
+{
+  "name": "ivancodes-portfolio",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // A plugin that is not deployed must give a 404, not the desktop inside its own window.
+    "not_found_handling": "none"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "ivancodes.dev/*", "zone_name": "ivancodes.dev" }]
+}
