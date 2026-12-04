@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { startRotation, stepRotation } from '../pages/about/rotate.ts';
 import { centre, clamp, fitResizable, fitScale } from '../src/geometry.ts';
-import { DESKTOP, findPage } from '../src/pages.ts';
+import { existsSync } from 'node:fs';
+import { HOME_META, ORIGIN, metaTags, pageMeta } from '../src/meta.ts';
+import { DESKTOP, PAGES, findPage } from '../src/pages.ts';
 import { pluginSrc, readMobile, withPage } from '../src/params.ts';
 import { readOpen, readSize } from '../src/protocol.ts';
 
@@ -79,4 +81,20 @@ test('windows fit the screen, start centred and keep their title bar reachable',
   assert.ok(fitScale({ w: 424, h: 742 }, chrome, { w: 1366, h: 650 }) < 1);
   assert.deepEqual(centre({ w: 400, h: 200 }, { w: 1000, h: 800 }), { x: 300, y: 300 });
   assert.deepEqual(clamp({ x: -900, y: -50 }, { w: 400, h: 200 }, { w: 1000, h: 800 }), { x: -340, y: 0 });
+});
+
+test('link previews: every page has absolute, safe, single tags and its own image', () => {
+  for (const m of [HOME_META, ...PAGES.map(pageMeta)]) {
+    assert.ok(m.title.length > 0 && m.title.length < 60, m.title);
+    assert.ok(m.description.length > 0 && m.description.length <= 160, m.description);
+    const tags = metaTags(m);
+    assert.equal(new Set(tags.map((t) => t.key)).size, tags.length, 'a tag appears twice');
+    for (const t of tags) {
+      assert.ok(t.value && !/undefined|null/.test(t.value), `${t.key} is empty`);
+      // The Worker sets these with HTMLRewriter, so keep them free of characters that need escaping.
+      assert.ok(!/["<>&]/.test(t.value), `${t.key}: ${t.value}`);
+    }
+    for (const url of [m.url, m.image]) assert.ok(url.startsWith(`${ORIGIN}/`), url);
+    assert.ok(existsSync(new URL(`../public${new URL(m.image).pathname}`, import.meta.url)), `${m.image}: run npm run og`);
+  }
 });

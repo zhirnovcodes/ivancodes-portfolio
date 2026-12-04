@@ -45,6 +45,8 @@ body { font: 14px/1.2 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000;
 .close:active { box-shadow: var(--pressed); }
 .close:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
 .window-body { position: relative; overflow: hidden; }
+/* Plugins draw no background of their own when embedded: show the desktop colour behind them, not the grey face. */
+.plugin-body { background: var(--desk); }
 .window iframe { display: block; border: 0; transform-origin: 0 0; }
 .window iframe.loading { visibility: hidden; position: absolute; inset: 0; }
 /* The iframe would swallow the pointer while the window is dragged over it. */

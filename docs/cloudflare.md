@@ -1,7 +1,8 @@
 # Cloudflare setup
 
 `ivancodes.dev` is already on Cloudflare and the DAW is already deployed there. Three kinds of Workers share the domain.
-All are static files only. The most specific route wins.
+All are static files only, except that the portfolio runs a tiny Worker for `/` to set link-preview tags
+(`worker/index.ts`). The most specific route wins.
 
 | Route | Worker | Deployed from |
 |---|---|---|

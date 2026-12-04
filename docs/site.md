@@ -21,6 +21,13 @@ The list is `src/pages.ts`. The full page list comes on a separate sheet.
 | `AboutMe` | web page | `pages/about/`. Every link is in `pages/about/links.ts`. Links to pages not built yet (`portfolio`, `CV`, `contacts`, ...) show the plain desktop for now |
 | `MyMusic` | plugin | Ivamp |
 
+## Link previews
+
+Titles, descriptions and preview images for Slack, LinkedIn, X and the rest are in `src/meta.ts`
+(each page's `description` is in `src/pages.ts`). The build writes them into the HTML; for `/?page=<id>` the Worker
+(`worker/index.ts`) swaps in that page's values, because crawlers do not run JavaScript.
+Images are 1200x630 PNGs in `public/og/`, drawn by `npm run og` (headless Chrome): run it after adding a page or changing a title.
+
 ## Canvas types
 
 All share the frame: grey `#C0C0C0` edges, `#030081` title bar with caption, X at the top right.

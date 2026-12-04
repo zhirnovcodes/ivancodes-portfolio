@@ -1,3 +1,4 @@
+import { HOME_META, pageMeta } from './meta.ts';
 import { DESKTOP, findPage } from './pages.ts';
 import { detectMobile, readMobile, withPage } from './params.ts';
 import { openPlugin } from './pluginWindow.ts';
@@ -18,7 +19,7 @@ function sync(): void {
   if (page?.id === open?.id) return;
   open?.close();
   open = undefined;
-  document.title = page ? `${page.title} - ivancodes.dev` : 'ivancodes.dev';
+  document.title = (page ? pageMeta(page) : HOME_META).documentTitle;
   if (!page) return;
   const close =
     page.kind === 'web'

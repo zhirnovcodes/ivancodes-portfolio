@@ -8,6 +8,8 @@ interface BasePage {
   icon: string;
   /** Where the page is served. Must end with a slash. */
   url: string;
+  /** Link-preview text (src/meta.ts): one or two sentences, 80 to 160 characters. */
+  description: string;
 }
 
 /** An external app in its own repo (docs/plugins.md). It sends its size when it is ready. */
@@ -27,8 +29,25 @@ export interface WebPage extends BasePage {
 export type Page = PluginPage | WebPage;
 
 export const PAGES: readonly Page[] = [
-  { id: 'AboutMe', kind: 'web', title: 'About Me', icon: '/icons/about-me.svg', url: '/pages/about/', width: 603, height: 420 },
-  { id: 'MyMusic', kind: 'plugin', title: 'My Music', icon: '/icons/my-music.svg', url: '/plugins/ivamp/' },
+  {
+    id: 'AboutMe',
+    kind: 'web',
+    title: 'About Me',
+    icon: '/icons/about-me.svg',
+    url: '/pages/about/',
+    width: 603,
+    height: 420,
+    description:
+      'Tech Lead portfolio of Ivan: 10 years in Software Engineering, 8 years in Game Development. Electronic music producer.',
+  },
+  {
+    id: 'MyMusic',
+    kind: 'plugin',
+    title: 'My Music',
+    icon: '/icons/my-music.svg',
+    url: '/plugins/ivamp/',
+    description: 'Listen to V91 - electronic music producer with unique retro style.',
+  },
 ];
 
 /** Pages with an icon on the desktop, in order. */

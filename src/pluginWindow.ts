@@ -27,6 +27,7 @@ export function openPlugin(page: PluginPage, mobile: boolean, onClose: () => voi
   frame.title = page.title;
   frame.allow = 'autoplay; fullscreen';
   frame.className = 'loading';
+  win.body.classList.add('plugin-body');
   win.body.append(frame, status);
   win.onScale = (k) => {
     frame.style.transform = k < 1 ? `scale(${k})` : '';
