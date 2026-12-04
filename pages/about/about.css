@@ -1,0 +1,195 @@
+/* About Me. Sizes follow docs/Design/AboutMe: Desktop.svg (fixed 584px wide page) and Mobile.svg (fluid). */
+@font-face {
+  font-family: 'W95FA';
+  src: url('/fonts/w95fa.woff2') format('woff2'), url('/fonts/w95fa.woff') format('woff');
+  font-display: block;
+}
+:root {
+  --face: #c0c0c0;
+  --light: #ffffff;
+  --hilite: #dfdfdf;
+  --shadow: #808080;
+  --dark: #000000;
+  --title: #030081;
+  --blue: #0600ff;
+  --empty: #d9d9d9; /* a game box before its picture loads */
+  --link: #0000ff;
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hilite);
+  --pressed: inset -1px -1px var(--light), inset 1px 1px var(--dark), inset -2px -2px var(--hilite), inset 2px 2px var(--shadow);
+  --lift: 2px 2px 4px rgb(0 0 0 / 25%);
+}
+
+html { background: #fff; }
+body { margin: 0; font: 16px/15px 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000; -webkit-font-smoothing: none; }
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+img { display: block; }
+a { color: var(--link); }
+a:focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+.title { font-size: 20px; line-height: 19px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.narrow { display: none; }
+
+/* Win95 scroll bar, like the frame around it, on desktop and mobile (docs/Design/AboutMe). */
+html::-webkit-scrollbar { width: 19px; }
+html::-webkit-scrollbar-track { background: var(--hilite); }
+html::-webkit-scrollbar-thumb { background: var(--face); box-shadow: var(--raised); }
+html::-webkit-scrollbar-button:single-button { display: block; height: 17px; background: var(--face) no-repeat center;
+  box-shadow: var(--raised); }
+html::-webkit-scrollbar-button:single-button:active { box-shadow: var(--pressed); }
+html::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E"); }
+html::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E"); }
+
+/* Shared parts */
+.btn { display: flex; align-items: center; justify-content: center; background: var(--face); box-shadow: var(--raised);
+  color: #000; text-decoration: none; user-select: none; -webkit-user-select: none; }
+.btn:active { box-shadow: var(--pressed); }
+.btn:focus-visible { outline-offset: -5px; }
+.box { width: 100%; height: 100%; box-sizing: border-box; }
+.box img { width: var(--ico, 24px); height: var(--ico, 24px); }
+.box:active img { transform: translate(1px, 1px); }
+.mini { display: flex; flex-direction: column; box-sizing: border-box; background: var(--face); box-shadow: var(--raised);
+  padding: 5px 5px 9px; color: #000; text-decoration: none; }
+.mini-title { display: block; height: 16px; padding: 0 5px; background: var(--title); color: #fff; font-size: 14px; line-height: 16px;
+  white-space: nowrap; overflow: hidden; }
+.mini-screen { display: block; flex: none; margin: 7px 4px 0 5px; overflow: hidden; background: #000; }
+.mini-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.mini-screen img[hidden] { display: none; }
+
+/* "Wavy text": each letter rises in turn, 0.2s after the one before. */
+.wavy .word { display: inline-block; white-space: nowrap; }
+.wavy .word span { display: inline-block; animation: wave 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * 0.2s); }
+@keyframes wave { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-4px); } }
+/* ...and on "Hit me up!" each letter also runs through the rainbow, a little behind the one before. */
+.rainbow .word span { animation: wave 1.2s ease-in-out infinite, rainbow 2.4s linear infinite;
+  animation-delay: calc(var(--i) * 0.2s), calc(var(--i) * -0.2s); }
+@keyframes rainbow {
+  0%, 100% { color: #e00000; } 17% { color: #e06a00; } 33% { color: #a89400; } 50% { color: #00a020; } 67% { color: #0050e0; } 83% { color: #8a00c8; }
+}
+
+/* Sprite sheets: 8 frames in a row, played as a loop. */
+.sprite { --s: 64px; display: block; width: var(--s); height: var(--s); background: no-repeat 0 0 / calc(var(--s) * 8) var(--s);
+  image-rendering: pixelated; animation: sprite 0.9s steps(8) infinite; }
+@keyframes sprite { to { background-position-x: calc(var(--s) * -8); } }
+.axolotl { background-image: url('./img/axolotl.png'); transform: scaleX(-1); }
+.pig { --s: 96px; background-image: url('./img/pig.png'); animation-duration: 1.1s; }
+.mail { --s: 32px; background-image: url('./img/mail.png'); animation: mail 1.6s steps(7) infinite alternate; }
+@keyframes mail { to { background-position-x: calc(var(--s) * -7); } }
+@media (prefers-reduced-motion: reduce) {
+  .sprite, .wavy .word span, .rainbow .word span { animation: none; }
+}
+
+/* ---------- Desktop: 584px page (603px window body minus the 19px scroll bar) ---------- */
+main { width: 540px; padding: 9px 25px 15px 19px; }
+
+/* Groups: a thin black frame with a soft shadow (docs/Design/AboutMe). */
+.group, .intro .group, .collage { box-sizing: border-box; border: 1px solid #000; box-shadow: 2px 2px 2px rgb(0 0 0 / 25%); }
+.round { border-radius: 24px; }
+
+.intro { display: flex; gap: 15px; }
+.intro .group { height: 404px; display: flex; flex-direction: column; }
+.g-me { width: 221px; padding: 5px 6px 8px; }
+.greet { text-align: justify; }
+.photo { width: 206px; height: 257px; margin-top: auto; position: relative; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.socials { display: flex; justify-content: space-between; margin-top: 12px; }
+.socials li { width: 56px; height: 56px; }
+.socials .box { --ico: 32px; }
+.g-info { width: 304px; padding: 5px 5px 8px 6px; }
+.cta { height: 46px; flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 0.25em;
+  background: var(--blue); box-shadow: var(--lift); color: #fff; font-size: 22px; line-height: 20px; text-align: center; text-decoration: none; }
+.bio { margin: 44px 4px 0 0; text-align: justify; }
+.work { margin: auto 4px 0 0; display: grid; grid-template-columns: 1fr 108px; column-gap: 15px; align-items: center; }
+.work p { text-align: right; }
+.games { display: grid; gap: 7px; }
+.games li, .games a { display: block; width: 108px; height: 55px; background: var(--empty); }
+.games img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Desktop: one collage, laid out like the design. */
+.collage { position: relative; height: 404px; margin-top: 18px; }
+.collage .group { display: contents; }
+.now { margin: 12px 9px 0 7px; text-align: center; }
+.daw-win { position: absolute; left: 18px; top: 48px; width: 322px; }
+.daw-win .mini-screen { height: 145px; }
+.daw-text { position: absolute; left: 383px; top: 88px; width: 92px; }
+.collage .axolotl { position: absolute; left: 470px; top: 128px; }
+.lpk-win { position: absolute; left: 275px; top: 187px; width: 246px; height: 191px; padding-bottom: 10px; }
+.lpk-win .mini-screen { height: 128px; }
+.lpk-text { position: absolute; left: 38px; top: 247px; width: 200px; text-align: right; }
+.collage .pig { position: absolute; left: 12px; top: 299px; }
+.mini-buttons { display: flex; justify-content: space-between; gap: 8px; margin: 4px 4px 0 5px; }
+.mini-buttons .btn { width: 101px; height: 21px; font-size: 14px; line-height: 14px; }
+.mini-buttons .yt { display: none; }
+
+.hire { height: 116px; margin-top: 28px; padding: 0 16px 0 28px; display: grid; grid-template-columns: 223px 1fr;
+  grid-template-areas: 'btn text'; column-gap: 26px; align-items: center; }
+.hire p { grid-area: text; text-align: center; }
+.hit { grid-area: btn; height: 54px; gap: 14px; font-size: 22px; line-height: 20px; }
+.hit .mail { flex: none; }
+
+.music { height: 286px; margin-top: 25px; padding: 23px 1px 22px 8px; display: grid; grid-template-columns: 265px 1fr;
+  grid-template-rows: auto 1fr; grid-template-areas: 'text player' 'plats player'; column-gap: 43px; }
+.music-text { grid-area: text; margin-top: 8px; }
+.platforms { grid-area: plats; align-self: end; display: grid; grid-template-columns: 95px repeat(3, 44px); grid-template-rows: 43px 43px;
+  column-gap: 9px; row-gap: 12px; }
+.platforms li:first-child { grid-row: span 2; margin-right: 6px; }
+.platforms li:first-child .box { --ico: 56px; }
+.player { grid-area: player; padding: 4px 3px 5px; }
+.player .mini-screen { flex: 1; min-height: 0; margin: 4px 6px 0; }
+
+/* ---------- Mobile: fills the phone; one framed group per topic ---------- */
+.mobile .wide { display: none; }
+.mobile .narrow { display: inline; }
+.mobile main { width: auto; max-width: 420px; margin: 0 auto; padding: 8px 11px 24px 10px; }
+
+.mobile .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 8px; grid-template-rows: 1fr auto auto;
+  grid-template-areas: 'greet photo' 'socials photo' 'cta photo' 'bio bio' 'work work'; padding: 13px 8px 11px 6px; }
+.mobile .intro .group { display: contents; }
+.mobile .intro { box-sizing: border-box; border: 1px solid #000; box-shadow: 2px 2px 2px rgb(0 0 0 / 25%); }
+.mobile .greet { grid-area: greet; font-size: 20px; line-height: 19px; text-align: left; }
+.mobile .photo { grid-area: photo; width: auto; min-width: 0; height: auto; aspect-ratio: 4 / 5; margin: 0; }
+.mobile .socials { grid-area: socials; gap: 7px; margin-top: 12px; }
+.mobile .socials li { flex: 1; width: auto; height: auto; aspect-ratio: 39 / 37; }
+.mobile .socials .box { --ico: 24px; }
+.mobile .cta { grid-area: cta; height: 37px; margin-top: 11px; font-size: 16px; line-height: 14px; }
+.mobile .bio { grid-area: bio; margin: 30px 0 0; }
+.mobile .work { grid-area: work; grid-template-columns: 1fr 36%; column-gap: 17px; margin: 18px 0 0; }
+.mobile .games li, .mobile .games a { width: auto; height: auto; aspect-ratio: 108 / 55; }
+
+.mobile .collage { position: static; height: auto; margin-top: 19px; border: 0; box-shadow: none; }
+.mobile .collage .group { display: grid; position: relative; }
+.mobile .g-daw { grid-template-columns: 56% 1fr; grid-template-areas: 'now now' 'win text'; column-gap: 12px; padding: 10px 6px 8px; }
+.mobile .now { grid-area: now; margin: 0 0 30px; }
+.mobile .daw-win { grid-area: win; position: static; width: auto; padding: 3px 3px 4px; }
+.mobile .daw-win .mini-title { font-size: 13px; }
+.mobile .daw-win .mini-screen { height: auto; aspect-ratio: 157 / 138; margin: 3px 0 0; }
+.mobile .daw-win .mini-screen img { object-position: 55% 67%; }
+.mobile .daw-text { grid-area: text; position: static; width: auto; align-self: center; }
+/* Same size as the pig. */
+.mobile .collage .axolotl { --s: 72px; left: auto; top: auto; right: 8px; bottom: -19px; z-index: 1; }
+.mobile .g-lpk { grid-template-columns: 1fr 64%; column-gap: 10px; align-items: start; margin-top: 19px; padding: 9px 8px 8px 7px; }
+.mobile .lpk-text { position: static; width: auto; align-self: center; }
+.mobile .lpk-win { position: static; width: auto; height: auto; padding: 3px 3px 4px; }
+.mobile .lpk-win .mini-title { font-size: 13px; }
+.mobile .lpk-win .mini-screen { height: auto; aspect-ratio: 278 / 156; margin: 4px 0 0; }
+/* 1.5 times the old 48px. Sits over the group's bottom edge and stands on the top of the "Hit me up" group. */
+.mobile .collage .pig { --s: 72px; left: 6px; top: auto; bottom: -20px; z-index: 1; }
+.mobile .mini-buttons { margin: 5px 0 0; gap: 6px; }
+.mobile .mini-buttons .yt { display: block; margin-right: 4px; }
+.mobile .mini-buttons .btn { width: auto; flex: 1 1 0; height: 27px; font-size: 14px; }
+
+.mobile .hire { height: auto; margin-top: 19px; padding: 12px 8px 21px; border-radius: 13px; grid-template-columns: none;
+  grid-template-areas: 'text' 'btn'; row-gap: 20px; justify-items: center; }
+.mobile .hit { width: 190px; height: 36px; }
+
+.mobile .music { height: auto; margin-top: 19px; padding: 10px 8px 8px 6px; grid-template-columns: 1fr 1fr; grid-template-rows: none;
+  grid-template-areas: 'text plats' 'player player'; column-gap: 20px; }
+.mobile .music-text { margin: 0; align-self: center; }
+.mobile .platforms { align-self: start; grid-template-columns: repeat(3, 1fr); grid-template-rows: none; column-gap: 10px; row-gap: 6px; }
+.mobile .platforms li { aspect-ratio: 33 / 29; }
+.mobile .platforms li:first-child { grid-row: auto; grid-column: 1 / -1; margin: 0; aspect-ratio: 121 / 29; }
+.mobile .platforms li:first-child .box { --ico: 24px; }
+.mobile .player { margin: 30px -3px 0 -5px; padding: 0 3px 4px; }
+.mobile .player .mini-screen { flex: none; aspect-ratio: 267 / 132; margin: 4px 0 0; }

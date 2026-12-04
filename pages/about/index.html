@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="About Ivan: game developer, tech lead and music producer." />
+    <title>About Me - ivancodes.dev</title>
+    <link rel="stylesheet" href="./about.css" />
+    <script>
+      // Before the first paint, so the right layout shows at once. The site always passes ?mobile=.
+      document.documentElement.classList.toggle('mobile', new URLSearchParams(location.search).get('mobile') === 'true');
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1 class="sr-only">About Me</h1>
+
+      <!-- Desktop: two framed groups side by side. Mobile: one framed group (the inner groups dissolve into its grid). -->
+      <section class="intro">
+        <div class="group g-me">
+          <p class="greet">Hello! My name is Ivan, and I'm very glad you're visiting my page!</p>
+          <div class="photo"><img src="./img/photo.jpg" width="206" height="257" alt="Ivan, smiling, on a sunny street" /></div>
+          <ul class="socials" data-links="socials" aria-label="Find me on"></ul>
+        </div>
+        <div class="group g-info">
+          <a class="cta wavy" data-link="portfolio">Check out my portfolio!</a>
+          <p class="bio">
+            Before AI, I was a Senior Software Engineer for 10 years. Now I identify as a Project Manager, Project
+            Architect, System Designer, or Tech Lead in Game Development or Sound Software Engineering.
+          </p>
+          <div class="work">
+            <p>
+              <a data-link="cv">My work experience</a> has taken me from banking and gas distribution to 8 years in
+              game development, where I had the chance to work for companies like Zynga, Scopely, and ZeptoLab.
+            </p>
+            <ul class="games" aria-label="Games I worked on"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Desktop: one framed collage. Mobile: two framed groups. -->
+      <section class="collage">
+        <div class="group g-daw">
+          <p class="now">
+            At the moment, I'm focused on building my own solutions for <a data-link="workGames">game development</a>
+            and <a data-link="workMusic">electronic music production</a>.
+          </p>
+          <a class="mini daw-win" data-link="daw">
+            <span class="mini-title">Let's make music!</span>
+            <span class="mini-screen"><img src="./img/daw.gif" width="304" height="172" alt="IvanDAW: synth windows on a teal desktop" /></span>
+          </a>
+          <p class="daw-text">Check out my personal <a data-link="daw">DAW</a>, where you can make your own music!</p>
+          <span class="sprite axolotl" aria-hidden="true"></span>
+        </div>
+        <div class="group g-lpk">
+          <p class="lpk-text">
+            I've also been making a life simulator called <a class="title" data-link="littlePhysics">Little Planet Keeper</a>,
+            built with ECS technology.
+          </p>
+          <div class="mini lpk-win" role="group" aria-label="Little Planet Keeper">
+            <div class="mini-title">Little Physics</div>
+            <div class="mini-screen clips"></div>
+            <div class="mini-buttons">
+              <a class="btn" data-link="littlePhysics">About</a>
+              <a class="btn" data-link="devLog"
+                ><img class="yt" src="./img/icons/youtube.svg" alt="" width="14" height="14" /><span class="wide">YouTube Dev Log</span
+                ><span class="narrow">Dev Log</span></a
+              >
+            </div>
+          </div>
+          <span class="sprite pig" aria-hidden="true"></span>
+        </div>
+      </section>
+
+      <section class="group round hire">
+        <a class="btn hit" data-link="contacts"
+          ><span class="sprite mail" aria-hidden="true"></span><span class="wavy rainbow">Hit me up!</span
+          ><span class="sprite mail" aria-hidden="true"></span
+        ></a>
+        <p>
+          I'm open to job opportunities in multimedia (games, sound engineering, web), so if you're looking for a highly
+          qualified tech specialist<span class="wide">, hit me up!</span><span class="narrow">...</span>
+        </p>
+      </section>
+
+      <section class="group music">
+        <p class="music-text">
+          I also produce my own music and DJ under the name V91. You can check it out <a data-link="myMusic">right here</a>
+          or on all major streaming platforms.
+        </p>
+        <ul class="platforms" data-links="music" aria-label="V91 on streaming platforms"></ul>
+        <a class="mini player" data-link="myMusic">
+          <span class="mini-title">Play Online!</span>
+          <span class="mini-screen"><img src="./img/ivamp.png" width="409" height="725" alt="The V91 music player with its playlist" /></span>
+        </a>
+      </section>
+    </main>
+    <script type="module" src="./about.ts"></script>
+  </body>
+</html>

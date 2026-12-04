@@ -18,6 +18,7 @@ The list is `src/pages.ts`. The full page list comes on a separate sheet.
 
 | id | Type | Content |
 |---|---|---|
+| `AboutMe` | web page | `pages/about/`. Every link is in `pages/about/links.ts`. Links to pages not built yet (`portfolio`, `CV`, `contacts`, ...) show the plain desktop for now |
 | `MyMusic` | plugin | Ivamp |
 
 ## Canvas types
@@ -25,13 +26,20 @@ The list is `src/pages.ts`. The full page list comes on a separate sheet.
 All share the frame: grey `#C0C0C0` edges, `#030081` title bar with caption, X at the top right.
 On mobile the title bar and X are bigger and the canvas can't be moved.
 
-| | Folder (not built yet) | Web page (not built yet) | Plugin (built) |
+| | Folder (not built yet) | Web page (built) | Plugin (built) |
 |---|---|---|---|
 | Content | Icons: links to pages or URLs | HTML page stored in this repo, white background, opened with `?mobile=` | External app, see [plugins.md](plugins.md) |
 | Desktop: position | Centred, draggable | Draggable | Centred, draggable |
-| Desktop: size | Small, fixed | Width from the page, fixed. The visitor can change the height, which only changes the scroll area | The plugin's own size |
+| Desktop: size | Small, fixed | Width and starting height in `src/pages.ts`. The visitor drags the bottom edge to change the height, which only changes the scroll area | The plugin's own size |
 | Desktop: scroll | None | Vertical only | None |
 | Mobile | Shrinks to fit the phone; icons keep their size and re-flow | Fullscreen, vertical scroll | Fullscreen |
+
+## Web pages
+
+Each is its own HTML file in `pages/<name>/`, listed in `vite.config.ts` (`rolldownOptions.input`) and served at `/pages/<name>/`.
+The site opens it in an iframe with `?mobile=true|false`; the page picks its layout from that flag.
+A link to another site page sends `{ type: 'ivancodes:open', page: '<id>' }` to the parent (`src/protocol.ts`), so it
+opens in the site's window; everything else opens in a new tab.
 
 ## Icons
 

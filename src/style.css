@@ -49,6 +49,8 @@ body { font: 14px/1.2 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000;
 .window iframe.loading { visibility: hidden; position: absolute; inset: 0; }
 /* The iframe would swallow the pointer while the window is dragged over it. */
 .window.dragging iframe { pointer-events: none; }
+/* Web pages: the bottom frame edge changes the height. */
+.resize-edge { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; cursor: ns-resize; touch-action: none; }
 .status { position: absolute; inset: 0; margin: 0; padding: 12px; display: grid; place-items: center; text-align: center; }
 
 /* Mobile: fullscreen, fixed, finger-sized title bar */

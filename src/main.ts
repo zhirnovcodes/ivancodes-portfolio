@@ -1,6 +1,7 @@
 import { DESKTOP, findPage } from './pages.ts';
 import { detectMobile, readMobile, withPage } from './params.ts';
 import { openPlugin } from './pluginWindow.ts';
+import { openWebPage } from './webWindow.ts';
 
 const mobile = readMobile(location.search, detectMobile);
 document.documentElement.classList.toggle('mobile', mobile);
@@ -18,7 +19,12 @@ function sync(): void {
   open?.close();
   open = undefined;
   document.title = page ? `${page.title} - ivancodes.dev` : 'ivancodes.dev';
-  if (page) open = { id: page.id, close: openPlugin(page, mobile, () => go(null)) };
+  if (!page) return;
+  const close =
+    page.kind === 'web'
+      ? openWebPage(page, mobile, () => go(null), (id) => go(findPage(id)?.id ?? id))
+      : openPlugin(page, mobile, () => go(null));
+  open = { id: page.id, close };
 }
 
 function go(page: string | null): void {

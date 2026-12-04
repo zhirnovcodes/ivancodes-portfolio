@@ -1,13 +1,18 @@
-import { centre, clamp, fitScale, type Pt, type Size } from './geometry.ts';
+import { centre, clamp, fitResizable, fitScale, type Pt, type Size } from './geometry.ts';
 
 export interface Win {
   readonly root: HTMLElement;
   readonly body: HTMLElement;
   /** Desktop: content size in px. The window is centred until the visitor drags it. */
   setContentSize(size: Size): void;
-  /** Called with the scale that makes the content fit a small screen (desktop only). */
-  onScale: (scale: number) => void;
+  /** Desktop only: the scale that makes the content fit a small screen, and the body's size on screen. */
+  onScale: (scale: number, body: Size) => void;
   destroy(): void;
+}
+
+export interface WinOptions {
+  /** Desktop: the visitor can drag the bottom edge to change the height. The content scrolls inside. */
+  resizable?: boolean;
 }
 
 const CROSS =
@@ -17,9 +22,10 @@ const CROSS =
 const screenSize = (): Size => ({ w: innerWidth, h: innerHeight });
 
 /** The Windows 95 frame shared by every page. Desktop: draggable by its title bar. Mobile: fullscreen. */
-export function createWindow(title: string, mobile: boolean, onClose: () => void): Win {
+export function createWindow(title: string, mobile: boolean, onClose: () => void, opts: WinOptions = {}): Win {
   const abort = new AbortController();
   const { signal } = abort;
+  const resizable = !!opts.resizable && !mobile;
 
   const root = document.createElement('section');
   root.className = 'window';
@@ -40,6 +46,8 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
   root.append(bar, body);
 
   let content: Size | undefined;
+  /** The height the visitor chose by dragging the bottom edge, in screen px. */
+  let wantedH: number | undefined;
   let pos: Pt = { x: 0, y: 0 };
   let dragged = false;
 
@@ -67,41 +75,78 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
   function layout(): void {
     if (!content) return;
     const chrome = { w: root.offsetWidth - body.offsetWidth, h: root.offsetHeight - body.offsetHeight };
-    const k = fitScale(content, chrome, screenSize());
-    body.style.width = `${Math.round(content.w * k)}px`;
-    body.style.height = `${Math.round(content.h * k)}px`;
-    win.onScale(k);
+    let k: number;
+    let h: number;
+    if (resizable) ({ k, h } = fitResizable(content, chrome, screenSize(), wantedH ?? content.h));
+    else {
+      k = fitScale(content, chrome, screenSize());
+      h = Math.round(content.h * k);
+    }
+    const w = Math.round(content.w * k);
+    body.style.width = `${w}px`;
+    body.style.height = `${h}px`;
+    win.onScale(k, { w, h });
     place(dragged ? clamp(pos, winSize(), screenSize()) : centre(winSize(), screenSize()));
   }
 
-  if (!mobile) {
-    addEventListener('resize', layout, { signal });
-    let grab: Pt | undefined;
+  /** Pointer drags on `handle`: `start` gets the pointer, `move` each new one. */
+  function drag(handle: HTMLElement, start: (e: PointerEvent) => boolean, move: (e: PointerEvent) => void): void {
+    let active = false;
     const drop = () => {
-      grab = undefined;
+      active = false;
       root.classList.remove('dragging');
     };
-    bar.addEventListener(
+    handle.addEventListener(
       'pointerdown',
       (e) => {
-        if (e.button !== 0 || close.contains(e.target as Node)) return;
-        grab = { x: e.clientX - pos.x, y: e.clientY - pos.y };
-        bar.setPointerCapture(e.pointerId);
+        if (e.button !== 0 || !start(e)) return;
+        active = true;
+        handle.setPointerCapture(e.pointerId);
         root.classList.add('dragging');
       },
       { signal },
     );
-    bar.addEventListener(
-      'pointermove',
+    handle.addEventListener('pointermove', (e) => active && move(e), { signal });
+    handle.addEventListener('pointerup', drop, { signal });
+    handle.addEventListener('lostpointercapture', drop, { signal });
+  }
+
+  if (!mobile) {
+    addEventListener('resize', layout, { signal });
+    let grab: Pt = { x: 0, y: 0 };
+    drag(
+      bar,
       (e) => {
-        if (!grab) return;
+        if (close.contains(e.target as Node)) return false;
+        grab = { x: e.clientX - pos.x, y: e.clientY - pos.y };
+        return true;
+      },
+      (e) => {
         dragged = true;
         place(clamp({ x: e.clientX - grab.x, y: e.clientY - grab.y }, winSize(), screenSize()));
       },
-      { signal },
     );
-    bar.addEventListener('pointerup', drop, { signal });
-    bar.addEventListener('lostpointercapture', drop, { signal });
+  }
+
+  if (resizable) {
+    root.classList.add('resizable');
+    const edge = document.createElement('div');
+    edge.className = 'resize-edge';
+    edge.setAttribute('aria-hidden', 'true');
+    root.append(edge);
+    let from = { y: 0, h: 0 };
+    drag(
+      edge,
+      (e) => {
+        from = { y: e.clientY, h: body.offsetHeight };
+        dragged = true; // the top stays where it is while the bottom moves
+        return true;
+      },
+      (e) => {
+        wantedH = from.h + e.clientY - from.y;
+        layout();
+      },
+    );
   }
   return win;
 }

@@ -17,7 +17,17 @@ export function fitScale(content: Size, chrome: Size, screen: Size, margin = 8):
   return Math.max(k, 0.1);
 }
 
-export const centre = (win: Size, screen: Size): Pt =>
+/**
+ * A window whose height the visitor sets (web pages): the scale makes only the width fit, and the body's
+ * height on screen is the wanted one, kept between `min` and what fits.
+ */
+export function fitResizable(content: Size, chrome: Size, screen: Size, wantedH: number, margin = 8, min = 120): { k: number; h: number } {
+  const k = Math.max(Math.min((screen.w - chrome.w - margin * 2) / content.w, 1), 0.1);
+  const max = Math.max(screen.h - chrome.h - margin * 2, min);
+  return { k, h: Math.round(Math.min(Math.max(wantedH, min), max)) };
+}
+
+export const centre =(win: Size, screen: Size): Pt =>
   clamp({ x: (screen.w - win.w) / 2, y: (screen.h - win.h) / 2 }, win, screen);
 
 /**

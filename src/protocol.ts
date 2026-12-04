@@ -14,3 +14,10 @@ export function readSize(data: unknown): PluginSize | undefined {
   if (m.type !== 'ivancodes:size' || !ok(m.width) || !ok(m.height)) return undefined;
   return { width: Math.ceil(m.width), height: Math.ceil(m.height) };
 }
+
+/** Web page → site: `{ type: 'ivancodes:open', page }` asks the site to open another of its pages. */
+export function readOpen(data: unknown): string | undefined {
+  if (typeof data !== 'object' || data === null) return undefined;
+  const m = data as Record<string, unknown>;
+  return m.type === 'ivancodes:open' && typeof m.page === 'string' && m.page.length <= 100 ? m.page : undefined;
+}

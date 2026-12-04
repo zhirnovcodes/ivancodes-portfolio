@@ -76,4 +76,43 @@ function myMusic() {
   return g;
 }
 
+/** A computer whose screen shows a smiling face: "this is me". */
+function aboutMe() {
+  const g = grid();
+  const N_ = '#000080';
+  const Y = '#ffff00';
+  // Monitor case, lit from the top left.
+  g.rect(3, 2, 26, 21, K);
+  g.rect(4, 3, 24, 19, S);
+  g.rect(4, 3, 24, 1, W);
+  g.rect(4, 3, 1, 19, W);
+  g.rect(27, 4, 1, 18, G);
+  g.rect(5, 21, 22, 1, G);
+  // Screen, sunken.
+  g.rect(6, 5, 20, 14, G);
+  g.rect(7, 6, 19, 13, W);
+  g.rect(7, 6, 18, 12, N_);
+  // Face.
+  for (let y = 0; y < 10; y++) {
+    for (let x = 0; x < 10; x++) {
+      const r = Math.hypot(x - 4.5, y - 4.5);
+      if (r <= 5) g.set(11 + x, 7 + y, r > 4.2 ? K : Y);
+    }
+  }
+  g.rect(13, 10, 2, 2, K);
+  g.rect(17, 10, 2, 2, K);
+  g.set(13, 13, K);
+  g.set(18, 13, K);
+  g.rect(14, 14, 4, 1, K);
+  // Power light and stand.
+  g.set(24, 20, '#00ff00');
+  g.rect(12, 23, 8, 2, K);
+  g.rect(13, 23, 6, 1, G);
+  g.rect(6, 25, 20, 4, K);
+  g.rect(7, 26, 18, 2, S);
+  g.rect(7, 26, 18, 1, W);
+  return g;
+}
+
 save('my-music', myMusic());
+save('about-me', aboutMe());
