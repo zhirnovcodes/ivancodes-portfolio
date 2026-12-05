@@ -1,13 +1,8 @@
-/**
- * Every page of the site. `?page=<id>` opens it; the id is matched case-insensitively.
- * Folder pages are specified in docs/site.md but not built yet.
- */
+/** Every page of the site. `?page=<id>` opens it; the id is matched case-insensitively. */
 interface BasePage {
   id: string;
   title: string;
   icon: string;
-  /** Where the page is served. Must end with a slash. */
-  url: string;
   /** Link-preview text (src/meta.ts): one or two sentences, 80 to 160 characters. */
   description: string;
 }
@@ -15,6 +10,22 @@ interface BasePage {
 /** An external app in its own repo (docs/plugins.md). It sends its size when it is ready. */
 export interface PluginPage extends BasePage {
   kind: 'plugin';
+  /** Where the plugin is served. Must end with a slash. */
+  url: string;
+}
+
+/** A small window of icons, each opening another page of the site. */
+export interface FolderPage extends BasePage {
+  kind: 'folder';
+  /** The pages it shows, in order. */
+  items: readonly FolderItem[];
+}
+
+export interface FolderItem {
+  page: string;
+  /** The icon's caption in the folder; the page's title is often longer. */
+  label: string;
+  icon: string;
 }
 
 /**
@@ -23,14 +34,21 @@ export interface PluginPage extends BasePage {
  */
 export interface WebPage extends BasePage {
   kind: 'web';
+  /** Where the page is served. Must end with a slash. */
+  url: string;
   /** Desktop (and mobile popups): the page's width in CSS px, scroll bar included. Fixed. */
   width: number;
   /** Desktop: the window's starting height in CSS px. Popups: their fixed height. */
   height: number;
   popup?: boolean;
+  /**
+   * Desktop: a maximize button fills the screen with the window, and the page stretches to its width.
+   * The page must lay itself out for any width from `width` up.
+   */
+  maximizable?: boolean;
 }
 
-export type Page = PluginPage | WebPage;
+export type Page = PluginPage | WebPage | FolderPage;
 
 export const PAGES: readonly Page[] = [
   {
@@ -76,10 +94,46 @@ export const PAGES: readonly Page[] = [
     description:
       "Make music in Ivan's custom browser DAW with his own VST3 plugins: pick a genre preset or start from an empty project.",
   },
+  {
+    id: 'MyWork',
+    kind: 'folder',
+    title: "What I'm Working On",
+    icon: '/icons/my-work.svg',
+    items: [
+      { page: 'MyWorkMusic', label: 'Music', icon: '/icons/work-music.svg' },
+      { page: 'MyWorkGames', label: 'Game Development', icon: '/icons/work-games.svg' },
+    ],
+    description:
+      "What Ivan is working on now: VST3 plugins and a browser DAW for music, and games like Little Planet Keeper.",
+  },
+  {
+    id: 'MyWorkMusic',
+    kind: 'web',
+    title: "What I'm Working On (Music)",
+    icon: '/icons/work-music.svg',
+    url: '/pages/work/music/',
+    width: 494,
+    height: 554,
+    maximizable: true,
+    description:
+      "Ivan's music projects: IvanDAW, his custom browser DAW, VST3 synths like Brimstone Bass and Axolotl Pad, and more.",
+  },
+  {
+    id: 'MyWorkGames',
+    kind: 'web',
+    title: "What I'm Working On (Game Development)",
+    icon: '/icons/work-games.svg',
+    url: '/pages/work/games/',
+    width: 494,
+    height: 554,
+    maximizable: true,
+    description:
+      "Ivan's game projects: Little Planet Keeper, Little Physics and Little Needs, plus freelance work and prototypes.",
+  },
 ];
 
 /** Pages with an icon on the desktop, in order. */
-export const DESKTOP: readonly string[] = ['AboutMe', 'MyMusic', 'Contacts', 'DAW'];
+export const DESKTOP: readonly string[] = ['AboutMe', 'MyMusic', 'Contacts', 'DAW', 'MyWork'];
 
 export function findPage(id: string | null | undefined): Page | undefined {
   const wanted = id?.trim().toLowerCase();

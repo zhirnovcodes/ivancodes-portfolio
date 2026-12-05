@@ -15,11 +15,25 @@ export interface WinOptions {
   resizable?: boolean;
   /** Mobile: a centred window of the content's size (scaled down if the phone is smaller), not fullscreen. */
   popup?: boolean;
+  /**
+   * Desktop: a button beside the X (or a double click on the title bar) fills the screen with the window, and
+   * restores it. The body then gets the screen's size at scale 1, whatever the content's size.
+   */
+  maximizable?: boolean;
 }
 
 const CROSS =
   '<svg width="8" height="8" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">' +
   '<path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v2h1v1h1v1h1v1H6V7H5V6H3v1H2v1H0V7h1V6h1V5h1V3H2V2H1V1H0z"/></svg>';
+
+/** Win95's maximize glyph: a window with a thick top edge. */
+const MAXIMIZE =
+  '<svg width="9" height="9" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">' +
+  '<path d="M0 0h9v9H0zM1 2v6h7V2z" fill-rule="evenodd"/></svg>';
+/** And restore: two such windows, one behind the other. */
+const RESTORE =
+  '<svg width="8" height="9" viewBox="0 0 8 9" shape-rendering="crispEdges" aria-hidden="true">' +
+  '<path d="M2 0h6v6H7V2H3v1H2zM0 3h6v6H0zM1 5v3h4V5z" fill-rule="evenodd"/></svg>';
 
 const screenSize = (): Size => ({ w: innerWidth, h: innerHeight });
 
@@ -28,6 +42,7 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
   const abort = new AbortController();
   const { signal } = abort;
   const resizable = !!opts.resizable && !mobile;
+  const maximizable = !!opts.maximizable && !mobile;
   /** Sized from its content and placed by `layout`; only mobile fullscreen windows are left to the CSS. */
   const sized = !mobile || !!opts.popup;
 
@@ -44,7 +59,24 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
   close.setAttribute('aria-label', 'Close');
   close.innerHTML = CROSS;
   close.addEventListener('click', onClose, { signal });
-  bar.append(caption, close);
+  bar.append(caption);
+  let maximized = false;
+  let maxButton: HTMLButtonElement | undefined;
+  if (maximizable) {
+    maxButton = document.createElement('button');
+    maxButton.type = 'button';
+    maxButton.className = 'close maximize';
+    maxButton.addEventListener('click', () => setMaximized(!maximized), { signal });
+    bar.append(maxButton);
+    bar.addEventListener(
+      'dblclick',
+      (e) => {
+        if (!(e.target as Element).closest('button')) setMaximized(!maximized);
+      },
+      { signal },
+    );
+  }
+  bar.append(close);
   const body = document.createElement('div');
   body.className = 'window-body';
   root.append(bar, body);
@@ -76,9 +108,32 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
     },
   };
 
+  function setMaximized(on: boolean): void {
+    maximized = on;
+    root.classList.toggle('maximized', on);
+    if (maxButton) {
+      maxButton.innerHTML = on ? RESTORE : MAXIMIZE;
+      maxButton.setAttribute('aria-label', on ? 'Restore' : 'Maximize');
+    }
+    // Restoring brings the window back where it was: `pos` is left alone while maximized.
+    layout();
+  }
+  if (maxButton) setMaximized(false);
+
   function layout(): void {
     if (!content) return;
     const chrome = { w: root.offsetWidth - body.offsetWidth, h: root.offsetHeight - body.offsetHeight };
+    if (maximized) {
+      const screen = screenSize();
+      const w = Math.max(screen.w - chrome.w, 1);
+      const h = Math.max(screen.h - chrome.h, 1);
+      body.style.width = `${w}px`;
+      body.style.height = `${h}px`;
+      win.onScale(1, { w, h });
+      root.style.left = '0px';
+      root.style.top = '0px';
+      return;
+    }
     let k: number;
     let h: number;
     if (resizable) ({ k, h } = fitResizable(content, chrome, screenSize(), wantedH ?? content.h));
@@ -136,7 +191,7 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
     drag(
       bar,
       (e) => {
-        if (close.contains(e.target as Node)) return false;
+        if (maximized || (e.target as Element).closest('button')) return false;
         grab = { x: e.clientX - pos.x, y: e.clientY - pos.y };
         return true;
       },
@@ -157,6 +212,7 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
     drag(
       edge,
       (e) => {
+        if (maximized) return false;
         from = { y: e.clientY, h: body.offsetHeight };
         dragged = true; // the top stays where it is while the bottom moves
         return true;

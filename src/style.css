@@ -44,6 +44,10 @@ body { font: 14px/1.2 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000;
   color: #000; background: var(--face); box-shadow: var(--raised); cursor: pointer; }
 .close:active { box-shadow: var(--pressed); }
 .close:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+/* Maximize sits just left of the X, with Win95's 2px gap. The same button face. */
+.maximize { margin-right: 2px; }
+.window.maximized { box-shadow: none; }
+.window.maximized .resize-edge { display: none; }
 .window-body { position: relative; overflow: hidden; }
 /* Plugins draw no background of their own when embedded: show the desktop colour behind them, not the grey face. */
 .plugin-body { background: var(--desk); }
@@ -65,3 +69,11 @@ body { font: 14px/1.2 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000;
 /* Mobile popups (small web pages such as Contact Me): a centred window of a fixed size, placed by src/window.ts. */
 .mobile .window.popup { inset: auto; display: block; }
 .mobile .window.popup .window-body { flex: none; }
+
+/* Folders (What I'm Working On): a white Explorer-style window of desktop icons with black captions, sized by them. */
+.folder .window-body { background: #fff; box-shadow: var(--pressed); }
+.folder-icons { display: inline-flex; flex-wrap: nowrap; justify-content: center; box-sizing: border-box; width: max-content;
+  min-width: 100%; padding: 24px 24px 20px; }
+.folder .icon { color: #000; }
+.folder .icon:focus-visible span, .folder .icon:active span { color: #fff; }
+.mobile .folder-icons { min-width: 280px; padding: 20px 12px 16px; gap: 20px 16px; }

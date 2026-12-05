@@ -1,0 +1,85 @@
+/*
+ * What I'm Working On (Music, Game Development). Sizes follow docs/Design/My Projects: on desktop (DESK.svg) a teal strip
+ * of categories on the left, widened from the design's 90px to 114px so "Freelance and" fits on a line, and the white view
+ * on the right. The page is as wide as its window: maximized, only the view grows. On mobile (phone.svg) the strip runs
+ * along the top at the design's fixed height, its category names on their side, wrapped onto a second line when long.
+ */
+@font-face {
+  font-family: 'W95FA';
+  src: url('/fonts/w95fa.woff2') format('woff2'), url('/fonts/w95fa.woff') format('woff');
+  font-display: block;
+}
+:root {
+  --desk: #387f81;
+  --face: #c0c0c0;
+  --light: #ffffff;
+  --hilite: #dfdfdf;
+  --shadow: #808080;
+  --dark: #000000;
+  --empty: #d9d9d9; /* a project button before its picture */
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hilite);
+  --pressed: inset -1px -1px var(--light), inset 1px 1px var(--dark), inset -2px -2px var(--hilite), inset 2px 2px var(--shadow);
+  /* The strip's scroll thumb: see-through grey with a soft bevel. */
+  --ghost: inset 2px 2px 1px rgb(255 255 255 / 50%), inset -2px -2px 2px rgb(0 0 0 / 50%);
+}
+
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--face); }
+body { font: 14px/15px 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000; -webkit-font-smoothing: none; }
+h2, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+
+main { display: flex; gap: 8px; height: 100%; }
+
+/* The strip of categories */
+.projects { flex: none; box-sizing: border-box; width: 114px; padding: 5px 0 5px 4px; background: var(--desk); color: #fff;
+  overflow: hidden scroll; }
+/* Chrome ignores the ::-webkit-scrollbar styles below once scrollbar-color is set, so only Firefox gets it. */
+@supports not selector(::-webkit-scrollbar) {
+  .projects { scrollbar-color: rgb(192 192 192 / 50%) transparent; }
+}
+.projects::-webkit-scrollbar { width: 19px; height: 19px; }
+.projects::-webkit-scrollbar-track { background: transparent; }
+.projects::-webkit-scrollbar-thumb { background: rgb(192 192 192 / 25%); box-shadow: var(--ghost); }
+.projects::-webkit-scrollbar-thumb:active { background: rgb(192 192 192 / 45%); }
+
+.category { box-sizing: border-box; width: 88px; border: 1px solid #fff; }
+.category + .category { margin-top: 5px; }
+.category h2 { display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 23px;
+  padding: 3px 2px; border-bottom: 1px solid #fff; font: inherit; text-align: center; overflow-wrap: anywhere; }
+.category ul { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 11px 0 10px; }
+.category li { width: 80px; }
+
+/* Project buttons: a picture (grey for now) and a caption. They do nothing yet. */
+.category button { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.face { width: 44px; height: 48px; background: var(--empty); box-shadow: 2px 2px 2px rgb(0 0 0 / 25%); }
+.label { margin-top: 5px; padding: 0 1px; font-size: 12px; line-height: 12px; text-align: center; overflow-wrap: anywhere; }
+.category button:active .face { transform: translate(1px, 1px); box-shadow: 1px 1px 1px rgb(0 0 0 / 25%); }
+.category button:focus-visible { outline: 0; }
+.category button:focus-visible .label { outline: 1px dotted #fff; }
+
+/* The view: white, with a Win95 scroll bar */
+.view { flex: 1; min-width: 0; background: #fff; overflow: hidden scroll; }
+.view::-webkit-scrollbar { width: 19px; }
+.view::-webkit-scrollbar-track { background: var(--hilite); box-shadow: inset 0 4px 4px rgb(0 0 0 / 25%); }
+.view::-webkit-scrollbar-thumb { background: var(--face); box-shadow: var(--raised); }
+.view::-webkit-scrollbar-button:single-button { display: block; height: 17px; background: var(--face) no-repeat center;
+  box-shadow: var(--raised); }
+.view::-webkit-scrollbar-button:single-button:active { box-shadow: var(--pressed); }
+.view::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E"); }
+.view::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E"); }
+
+/* Mobile: the strip along the top scrolls sideways; each category's name stands on its side, reading upward. */
+.mobile main { flex-direction: column; gap: 12px; padding: 0 6px 6px; box-sizing: border-box; }
+.mobile .projects { display: flex; gap: 8px; width: auto; padding: 8px 7px 7px; overflow: scroll hidden; }
+.mobile .category { display: flex; flex: none; width: auto; height: 91px; }
+.mobile .category + .category { margin-top: 0; }
+.mobile .category h2 { min-width: 22px; min-height: 0; padding: 4px 3px; border-bottom: 0; border-left: 1px solid #fff;
+  writing-mode: vertical-rl; transform: rotate(180deg); height: 100%; }
+.mobile .category ul { flex-direction: row; align-items: flex-start; gap: 2px; padding: 7px 5px 0 4px; }
+/* Wide enough that every caption takes at most two lines, so the strip keeps its height. */
+.mobile .category li { width: 58px; }
+.mobile .view { flex: 1; min-height: 0; }

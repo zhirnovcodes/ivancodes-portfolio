@@ -8,14 +8,19 @@ import { createWindow } from './window.ts';
  * The returned function closes the window.
  */
 export function openWebPage(page: WebPage, mobile: boolean, onClose: () => void, onOpen: (id: string) => void): () => void {
-  const win = createWindow(page.title, mobile, onClose, { resizable: !page.popup, popup: page.popup });
+  const win = createWindow(page.title, mobile, onClose, {
+    resizable: !page.popup,
+    popup: page.popup,
+    maximizable: page.maximizable,
+  });
   const frame = document.createElement('iframe');
   frame.title = page.title;
   frame.className = 'web';
   win.body.append(frame);
   win.onScale = (k, body) => {
     // Scaled down only when the screen is narrower than the page; the height is the window's, unscaled.
-    frame.style.width = `${page.width}px`;
+    // Maximized, the page gets the whole width of the window.
+    frame.style.width = `${Math.round(body.w / k)}px`;
     frame.style.height = `${Math.round(body.h / k)}px`;
     frame.style.transform = k < 1 ? `scale(${k})` : '';
   };

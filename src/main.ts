@@ -1,3 +1,4 @@
+import { openFolder } from './folderWindow.ts';
 import { HOME_META, pageMeta } from './meta.ts';
 import { DESKTOP, findPage } from './pages.ts';
 import { detectMobile, readMobile, withPage } from './params.ts';
@@ -21,10 +22,13 @@ function sync(): void {
   open = undefined;
   document.title = (page ? pageMeta(page) : HOME_META).documentTitle;
   if (!page) return;
+  const toPage = (id: string) => go(findPage(id)?.id ?? id);
   const close =
     page.kind === 'web'
-      ? openWebPage(page, mobile, () => go(null), (id) => go(findPage(id)?.id ?? id))
-      : openPlugin(page, mobile, () => go(null));
+      ? openWebPage(page, mobile, () => go(null), toPage)
+      : page.kind === 'folder'
+        ? openFolder(page, mobile, () => go(null), toPage, hrefFor)
+        : openPlugin(page, mobile, () => go(null));
   open = { id: page.id, close };
 }
 

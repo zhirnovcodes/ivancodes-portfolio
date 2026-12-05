@@ -32,6 +32,8 @@ export default defineConfig({
         about: 'pages/about/index.html',
         contacts: 'pages/contacts/index.html',
         daw: 'pages/daw/index.html',
+        workMusic: 'pages/work/music/index.html',
+        workGames: 'pages/work/games/index.html',
       },
     },
   },

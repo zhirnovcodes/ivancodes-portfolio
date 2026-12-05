@@ -21,6 +21,8 @@ The list is `src/pages.ts`. The full page list comes on a separate sheet.
 | `AboutMe` | web page | `pages/about/`. Every link is in `pages/about/links.ts`. Links to pages not built yet (`portfolio`, `CV`, ...) show the plain desktop for now |
 | `MyMusic` | plugin | Ivamp |
 | `Contacts` | web page, popup | `pages/contacts/`, icon "Contact Me". A message form, sent as an email by the Worker (`POST /api/contact`, `worker/contact.ts`); a click on the address copies it |
+| `MyWork` | folder | Icon "What I'm Working On". Two icons: Music (`MyWorkMusic`) and Game Development (`MyWorkGames`) |
+| `MyWorkMusic`, `MyWorkGames` | web page | `pages/work/music/`, `pages/work/games/`: one layout (`pages/work/`), from `docs/Design/My Projects`. Project buttons by category (`pages/work/projects.ts`) in a teal strip, left on desktop and on top on mobile (fixed height: long names wrap), beside a white view. The buttons do nothing yet. Desktop: a maximize button |
 | `DAW` | web page, popup | `pages/daw/`, icon "Let's Make Music!". The same 321x460 layout on desktop and mobile. Genre buttons open IvanDAW presets (`https://ivancodes.dev/daw/?preset=<name>`, in `pages/daw/links.ts`) in a new tab; the GIF is About Me's own file |
 
 ## Link previews
@@ -35,11 +37,11 @@ Images are 1200x630 PNGs in `public/og/`, drawn by `npm run og` (headless Chrome
 All share the frame: grey `#C0C0C0` edges, `#030081` title bar with caption, X at the top right.
 On mobile the title bar and X are bigger and the canvas can't be moved.
 
-| | Folder (not built yet) | Web page (built) | Plugin (built) |
+| | Folder | Web page | Plugin |
 |---|---|---|---|
-| Content | Icons: links to pages or URLs | HTML page stored in this repo, white background, opened with `?mobile=` | External app, see [plugins.md](plugins.md) |
+| Content | Icons, each opening another site page (`items` in `src/pages.ts`). White, black captions | HTML page stored in this repo, white background, opened with `?mobile=` | External app, see [plugins.md](plugins.md) |
 | Desktop: position | Centred, draggable | Draggable | Centred, draggable |
-| Desktop: size | Small, fixed | Width and starting height in `src/pages.ts`. The visitor drags the bottom edge to change the height, which only changes the scroll area. A `popup` page has a fixed size | The plugin's own size |
+| Desktop: size | Fixed: the icons' own size | Width and starting height in `src/pages.ts`. A `maximizable` page has a maximize button (or double-click the title bar) that fills the screen; the page then gets the whole width. The visitor drags the bottom edge to change the height, which only changes the scroll area. A `popup` page has a fixed size | The plugin's own size |
 | Desktop: scroll | None | Vertical only | None |
 | Mobile | Shrinks to fit the phone; icons keep their size and re-flow | Fullscreen, vertical scroll. A `popup` page (Contact Me): a centred window of its fixed size, shrunk only if the phone is smaller | Fullscreen |
 

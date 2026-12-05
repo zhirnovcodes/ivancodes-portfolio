@@ -10,6 +10,7 @@ import { readOpen, readSize } from '../src/protocol.ts';
 import { CONTACT_EMAIL, MAX_MESSAGE, readContact } from '../src/contact.ts';
 import { buildEmail, handleContact, type ContactEnv } from '../worker/contact.ts';
 import { GENRES, presetUrl } from '../pages/daw/links.ts';
+import { TOPICS } from '../pages/work/projects.ts';
 
 test('mobile: the parameter wins, else detection', () => {
   assert.equal(readMobile('?mobile=true', () => false), true);
@@ -160,4 +161,24 @@ test('contact endpoint: only POSTs from the site, limited, and bots get a silent
   allowed = false;
   assert.equal((await post({ message: 'Hi', email: 'a@b.dev' })).status, 429);
   assert.equal(sent.length, 1);
+});
+
+test("What I'm Working On: a desktop folder of two pages, both with their projects", () => {
+  const folder = findPage('mywork');
+  assert.equal(folder?.kind, 'folder');
+  assert.ok(DESKTOP.includes(folder.id));
+  assert.deepEqual(folder.items.map((i) => i.page), ['MyWorkMusic', 'MyWorkGames']);
+  for (const item of folder.items) {
+    const p = findPage(item.page);
+    assert.equal(p?.kind, 'web', item.page);
+    assert.equal(p.maximizable, true, item.page);
+    assert.ok(existsSync(new URL(`../public${item.icon}`, import.meta.url)), `${item.icon}: run npm run icons`);
+  }
+  // About Me and Let's Make Music already link to these ids.
+  assert.equal(findPage('myworkmusic')?.id, 'MyWorkMusic');
+  assert.equal(findPage('myworkgames')?.id, 'MyWorkGames');
+  for (const cats of Object.values(TOPICS)) {
+    assert.ok(cats.length > 0 && cats.every((c) => c.name && c.projects.length > 0));
+  }
+  assert.equal(TOPICS.music.find((c) => c.name === 'VST')?.projects.length, 5);
 });

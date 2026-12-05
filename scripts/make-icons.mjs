@@ -1,4 +1,4 @@
-// Draws the desktop icons and the genre buttons of Let's Make Music: original 32x32 pixel art in the 16 VGA colours
+// Draws the desktop and folder icons, and the genre buttons of Let's Make Music: original 32x32 pixel art in the 16 VGA colours
 // (plus a skin tone), written as SVG. Run `npm run icons` after a change. Shown at whole multiples of 32px only
 // (src/style.css, --icon; pages/daw/daw.css).
 import { writeFileSync } from 'node:fs';
@@ -202,6 +202,100 @@ function makeMusic() {
   return g;
 }
 
+/** What I'm Working On: an open yellow folder with papers sticking out, a note on the front one. */
+function myWork() {
+  const g = grid();
+  const Y = '#ffff00';
+  const O = '#808000';
+  // Back of the folder with its tab.
+  g.rect(1, 5, 11, 3, K);
+  g.rect(2, 6, 9, 2, Y);
+  g.rect(1, 7, 29, 21, K);
+  g.rect(2, 8, 27, 19, O);
+  // Papers, one behind the other.
+  g.rect(6, 3, 21, 16, K);
+  g.rect(7, 4, 19, 14, S);
+  g.rect(4, 6, 21, 13, K);
+  g.rect(5, 7, 19, 11, W);
+  for (const y of [9, 11, 13]) g.rect(7, y, 10, 1, G);
+  // A note on the front paper.
+  g.rect(20, 8, 1, 6, K);
+  g.rect(20, 8, 3, 1, K);
+  g.rect(18, 13, 3, 2, K);
+  // The front of the folder, open toward us, lit from the top left.
+  for (let y = 14; y < 30; y++) {
+    const lean = Math.floor((29 - y) / 5); // the front leans back at the top
+    g.rect(lean, y, 31 - lean, 1, K);
+    if (y > 14 && y < 29) g.rect(lean + 1, y, 29 - lean, 1, Y);
+  }
+  g.rect(3, 15, 26, 1, W);
+  g.rect(2, 28, 28, 1, O);
+  return g;
+}
+
+/** Music projects: studio headphones with red ear cups. */
+function workMusic() {
+  const g = grid();
+  const R = '#ff0000';
+  const M = '#800000';
+  // Head band: a thick arc.
+  g.disc(16, 17, 14, K);
+  g.disc(16, 17, 12, G);
+  g.disc(16, 17, 11, K);
+  g.disc(16, 17, 9.5, null);
+  g.rect(0, 17, 32, 15, null);
+  g.rect(8, 4, 5, 1, S);
+  g.rect(6, 6, 2, 1, S);
+  // Ear cups, lit from the top left.
+  for (const x of [1, 22]) {
+    g.rect(x, 14, 9, 16, K);
+    g.rect(x + 1, 15, 7, 14, R);
+    g.rect(x + 1, 15, 7, 1, '#ff8080');
+    g.rect(x + 1, 15, 1, 14, '#ff8080');
+    g.rect(x + 7, 16, 1, 13, M);
+    g.rect(x + 2, 28, 6, 1, M);
+  }
+  // Pads on the inner side.
+  g.rect(10, 16, 2, 12, K);
+  g.rect(20, 16, 2, 12, K);
+  return g;
+}
+
+/** Game Development: a grey game pad with a cross, two coloured buttons and a pixel heart above it. */
+function workGames() {
+  const g = grid();
+  const R = '#ff0000';
+  // Body: a wide rounded bar with two grips.
+  g.rect(3, 12, 26, 12, K);
+  g.rect(2, 13, 28, 10, K);
+  g.disc(7, 22, 6, K);
+  g.disc(25, 22, 6, K);
+  g.rect(4, 13, 24, 10, S);
+  g.rect(3, 14, 26, 8, S);
+  g.disc(7, 22, 5, S);
+  g.disc(25, 22, 5, S);
+  g.rect(4, 13, 24, 1, W);
+  g.rect(3, 14, 1, 7, W);
+  for (const [x, y] of [[4, 25], [5, 26], [26, 26], [27, 25], [28, 24]]) g.set(x, y, G);
+  // Cross, on the left.
+  g.rect(6, 15, 3, 9, K);
+  g.rect(3, 18, 9, 3, K);
+  g.set(7, 16, G);
+  // Buttons, on the right.
+  g.disc(21.5, 19.5, 2.6, R);
+  g.disc(26, 16, 2.6, B);
+  g.set(20, 18, W);
+  g.set(25, 15, W);
+  // Start and select.
+  g.rect(13, 19, 2, 1, G);
+  g.rect(17, 19, 2, 1, G);
+  // A heart: the game's one life.
+  const heart = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+  heart.forEach((row, y) => [...row].forEach((c, x) => c === 'X' && g.set(13 + x, 3 + y, R)));
+  g.set(14, 4, W);
+  return g;
+}
+
 /** Tutorial: a big blue question mark. */
 function tutorial() {
   const g = grid();
@@ -374,6 +468,9 @@ save('my-music', myMusic());
 save('about-me', aboutMe());
 save('contact-me', contactMe());
 save('make-music', makeMusic());
+save('my-work', myWork());
+save('work-music', workMusic());
+save('work-games', workGames());
 for (const [name, draw] of [
   ['tutorial', tutorial],
   ['house', house],
