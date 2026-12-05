@@ -1,26 +1,10 @@
-import { GAMES, LINKS, LPK_CLIPS, MUSIC, SOCIALS, type IconLink, type Target } from './links.ts';
+import { GAMES, LINKS, LPK_CLIPS, MUSIC, SOCIALS, type IconLink } from './links.ts';
 import { startRotation, stepRotation } from './rotate.ts';
+import { makeWavy } from '../wavy.ts';
+import { wire } from '../wire.ts';
 
 const IMG = import.meta.glob<string>('./img/**/*.{png,gif,svg}', { eager: true, query: '?url', import: 'default' });
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const inSite = window.parent !== window;
-
-/** Makes `a` go to `target`: a site page opens in the site's window, anything else in a new tab. */
-function wire(a: HTMLAnchorElement, target: Target): void {
-  if ('url' in target) {
-    a.href = target.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    return;
-  }
-  a.href = `/?page=${encodeURIComponent(target.page)}`;
-  a.target = '_top';
-  a.addEventListener('click', (e) => {
-    if (!inSite || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    window.parent.postMessage({ type: 'ivancodes:open', page: target.page }, location.origin);
-  });
-}
 
 for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-link]')) {
   wire(a, LINKS[a.dataset.link as keyof typeof LINKS]);
@@ -44,30 +28,7 @@ function fillList(list: HTMLElement, links: readonly IconLink[]): void {
 fillList(document.querySelector('[data-links="socials"]')!, SOCIALS);
 fillList(document.querySelector('[data-links="music"]')!, MUSIC);
 
-// "Wavy text" (effect 09 of prismic.io/blog/css-text-animations): each letter rises in turn, 0.2s apart.
-for (const el of document.querySelectorAll<HTMLElement>('.wavy')) {
-  const text = el.textContent!.trim();
-  el.textContent = '';
-  // Screen readers get the words whole; the letters are only for the eye.
-  const plain = document.createElement('span');
-  plain.className = 'sr-only';
-  plain.textContent = text;
-  el.append(plain);
-  let i = 0;
-  text.split(' ').forEach((word, w) => {
-    if (w > 0) el.append(' ');
-    const span = document.createElement('span');
-    span.className = 'word';
-    span.setAttribute('aria-hidden', 'true');
-    for (const ch of word) {
-      const letter = document.createElement('span');
-      letter.textContent = ch;
-      letter.style.setProperty('--i', String(i++));
-      span.append(letter);
-    }
-    el.append(span);
-  });
-}
+makeWavy();
 
 /** Calls `tick` every `ms`, unless the visitor asked for less motion. Skipped while the tab is hidden. */
 function every(ms: number, tick: () => void): void {

@@ -1,0 +1,83 @@
+/* Contact Me. Sizes follow docs/Design/Contacts/ContactsMobile.svg: a fixed 324x550 popup on desktop and mobile. */
+@font-face {
+  font-family: 'W95FA';
+  src: url('/fonts/w95fa.woff2') format('woff2'), url('/fonts/w95fa.woff') format('woff');
+  font-display: block;
+}
+:root {
+  --face: #c0c0c0;
+  --light: #ffffff;
+  --hilite: #dfdfdf;
+  --shadow: #808080;
+  --dark: #000000;
+  --link: #0000ff;
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hilite);
+  --pressed: inset -1px -1px var(--light), inset 1px 1px var(--dark), inset -2px -2px var(--hilite), inset 2px 2px var(--shadow);
+  --sunken: inset -1px -1px var(--light), inset 1px 1px var(--shadow), inset -2px -2px var(--hilite), inset 2px 2px var(--dark);
+}
+
+html { background: var(--face); overflow: hidden; }
+body { margin: 0; font: 16px/15px 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000; -webkit-font-smoothing: none; }
+p, h1 { margin: 0; }
+a { color: var(--link); }
+a:focus-visible, button:focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+
+main { box-sizing: border-box; width: 324px; height: 550px; margin: 0 auto; padding: 9px 17px 14px; display: flex; flex-direction: column;
+  text-align: center; }
+.intro { padding: 0 12px; }
+.headline { margin-top: 20px; font-size: 20px; font-weight: normal; line-height: 22px; white-space: nowrap; }
+
+form { display: flex; flex-direction: column; }
+/* Win95 text fields: a sunken frame around a borderless box. */
+.field { box-sizing: border-box; padding: 2px; background: #fff; box-shadow: var(--sunken); }
+.field textarea, .field input { display: block; box-sizing: border-box; width: 100%; margin: 0; border: 0; border-radius: 0; outline: 0;
+  background: #fff; color: #000; font: 16px/17px 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; -webkit-appearance: none; appearance: none; }
+.field:focus-within { outline: 1px dotted #000; outline-offset: 1px; }
+.area { margin-top: 20px; height: 269px; }
+.area textarea { height: 100%; padding: 3px 4px; resize: none; overflow-y: scroll; }
+.label { margin-top: 13px; font-size: 22px; line-height: 22px; text-align: left; }
+.line { margin-top: 8px; height: 31px; }
+.line input { height: 100%; padding: 0 5px; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Required field: a red star after the label (the input itself has `required` for screen readers). */
+.req { margin-left: 3px; color: #e00000; }
+/* After a failed Send, the field that needs fixing gets a red frame. */
+.field.invalid { box-shadow: var(--sunken), 0 0 0 1px #e00000; }
+
+.btn { background: var(--face); box-shadow: var(--raised); border: 0; border-radius: 0; color: #000; font: inherit; cursor: pointer;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.btn:active:not(:disabled) { box-shadow: var(--pressed); padding-top: 2px; }
+.btn:disabled { color: var(--shadow); text-shadow: 1px 1px var(--light); cursor: default; }
+.btn:focus-visible { outline-offset: -5px; }
+.send { align-self: center; width: 174px; height: 36px; margin-top: 13px; font-size: 22px; }
+
+.status { min-height: 15px; margin-top: 8px; font-size: 15px; }
+.status.error { color: #a00000; }
+.direct { margin-top: auto; font-size: 15px; white-space: nowrap; }
+.copy { cursor: copy; }
+
+/* Win95 scroll bar in the message box (the same as About Me's). */
+textarea::-webkit-scrollbar { width: 17px; }
+textarea::-webkit-scrollbar-track { background: var(--hilite); }
+textarea::-webkit-scrollbar-thumb { background: var(--face); box-shadow: var(--raised); }
+textarea::-webkit-scrollbar-button:single-button { display: block; height: 17px; background: var(--face) no-repeat center;
+  box-shadow: var(--raised); }
+textarea::-webkit-scrollbar-button:single-button:active { box-shadow: var(--pressed); }
+textarea::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E"); }
+textarea::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E"); }
+
+/* "Wavy text" (pages/wavy.ts): each letter rises in turn and runs through the rainbow, like About Me's "Hit me up!". */
+.wavy .word { display: inline-block; white-space: nowrap; }
+.rainbow .word span { display: inline-block; animation: wave 1.2s ease-in-out infinite, rainbow 2.4s linear infinite;
+  animation-delay: calc(var(--i) * 0.2s), calc(var(--i) * -0.2s); }
+@keyframes wave { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-4px); } }
+@keyframes rainbow {
+  0%, 100% { color: #e00000; } 17% { color: #e06a00; } 33% { color: #a89400; } 50% { color: #00a020; } 67% { color: #0050e0; } 83% { color: #8a00c8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rainbow .word span { animation: none; }
+}

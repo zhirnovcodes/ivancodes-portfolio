@@ -7,6 +7,9 @@ import { HOME_META, ORIGIN, metaTags, pageMeta } from '../src/meta.ts';
 import { DESKTOP, PAGES, findPage } from '../src/pages.ts';
 import { pluginSrc, readMobile, withPage } from '../src/params.ts';
 import { readOpen, readSize } from '../src/protocol.ts';
+import { CONTACT_EMAIL, MAX_MESSAGE, readContact } from '../src/contact.ts';
+import { buildEmail, handleContact, type ContactEnv } from '../worker/contact.ts';
+import { GENRES, presetUrl } from '../pages/daw/links.ts';
 
 test('mobile: the parameter wins, else detection', () => {
   assert.equal(readMobile('?mobile=true', () => false), true);
@@ -97,4 +100,64 @@ test('link previews: every page has absolute, safe, single tags and its own imag
     for (const url of [m.url, m.image]) assert.ok(url.startsWith(`${ORIGIN}/`), url);
     assert.ok(existsSync(new URL(`../public${new URL(m.image).pathname}`, import.meta.url)), `${m.image}: run npm run og`);
   }
+});
+
+test('Contact Me is a fixed popup on the desktop', () => {
+  const p = findPage('contacts');
+  assert.equal(p?.kind, 'web');
+  assert.equal(p.popup, true);
+  assert.ok(DESKTOP.includes(p.id));
+});
+
+test("Let's Make Music is a fixed popup on the desktop, and every genre opens a DAW preset", () => {
+  const p = findPage('daw');
+  assert.equal(p?.kind, 'web');
+  assert.equal(p.popup, true);
+  assert.deepEqual([p.width, p.height], [321, 460]);
+  assert.ok(DESKTOP.includes(p.id));
+  assert.equal(presetUrl('Axolotl'), 'https://ivancodes.dev/daw/?preset=Axolotl');
+  for (const g of GENRES) {
+    assert.ok(existsSync(new URL(`../pages/daw/img/${g.icon}.svg`, import.meta.url)), `${g.icon}: run npm run icons`);
+  }
+});
+
+test('contact form: needs a message and one plain email address', () => {
+  const ok = readContact({ message: '  Hi!  ', email: ' a.b+c@site.dev ' });
+  assert.deepEqual(ok, { ok: true, form: { message: 'Hi!', email: 'a.b+c@site.dev', website: '' } });
+  assert.equal(readContact({ message: ' ', email: 'a@b.dev' }).ok, false);
+  assert.equal(readContact({ message: 'x'.repeat(MAX_MESSAGE + 1), email: 'a@b.dev' }).ok, false);
+  const badEmails = ['', 'a', 'a@b', 'a b@c.dev', 'a@b.dev\r\nBcc: x@y.dev', 'a@b.dev>, <x@y.dev', 'Ivan <a@b.dev>', 5];
+  for (const email of badEmails) assert.equal(readContact({ message: 'Hi', email }).ok, false, String(email));
+  assert.equal(readContact(null).ok, false);
+});
+
+test('contact email: Reply-To is the visitor, text survives any language', () => {
+  const raw = buildEmail({ message: "Привет!\nLet's talk", email: 'a@b.dev' }, new Date(0), 'id1');
+  const [head, body] = raw.split('\r\n\r\n');
+  assert.match(head, /^From: ivancodes\.dev <contact@ivancodes\.dev>\r\n/);
+  assert.ok(head.includes(`To: <${CONTACT_EMAIL}>`));
+  assert.ok(head.includes('Reply-To: <a@b.dev>'));
+  assert.ok(head.includes('Message-ID: <id1@ivancodes.dev>'));
+  assert.ok(head.split('\r\n').every((l) => /^[\x20-\x7e]*$/.test(l)), 'headers are plain ASCII');
+  const text = new TextDecoder().decode(Uint8Array.from(atob(body.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+  assert.ok(text.startsWith("Привет!\r\nLet's talk\r\n"));
+});
+
+test('contact endpoint: only POSTs from the site, limited, and bots get a silent no', async () => {
+  const sent: string[] = [];
+  let allowed = true;
+  const env: ContactEnv = { send: async (_f, _t, raw) => void sent.push(raw), allow: async () => allowed };
+  const post = (body: unknown, origin = 'https://ivancodes.dev') =>
+    handleContact(new Request('https://ivancodes.dev/api/contact', { method: 'POST', headers: { origin }, body: JSON.stringify(body) }), env);
+
+  assert.equal((await post({ message: 'Hi', email: 'a@b.dev' })).status, 200);
+  assert.equal(sent.length, 1);
+  assert.equal((await post({ message: 'Hi', email: 'a@b.dev', website: 'spam.biz' })).status, 200);
+  assert.equal(sent.length, 1, 'the trap field drops the message');
+  assert.equal((await post({ message: '', email: 'a@b.dev' })).status, 400);
+  assert.equal((await post({ message: 'Hi', email: 'a@b.dev' }, 'https://evil.dev')).status, 403);
+  assert.equal((await handleContact(new Request('https://ivancodes.dev/api/contact'), env)).status, 405);
+  allowed = false;
+  assert.equal((await post({ message: 'Hi', email: 'a@b.dev' })).status, 429);
+  assert.equal(sent.length, 1);
 });

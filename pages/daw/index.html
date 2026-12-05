@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- head-meta: title, canonical and link-preview tags from src/meta.ts (vite.config.ts) -->
+    <link rel="stylesheet" href="./daw.css" />
+    <!-- One layout on desktop and mobile, so no ?mobile= switch. -->
+  </head>
+  <body>
+    <main>
+      <h1 class="sr-only">Let's Make Music!</h1>
+      <p class="intro">
+        Lately, my hyperfixation has been making <a data-link="workMusic">VST3 plugins</a> for electronic music production.
+      </p>
+      <p class="headline">You can see how they work right here in my custom DAW!</p>
+
+      <div class="screen"><img width="304" height="172" alt="IvanDAW: synth windows on a teal desktop" /></div>
+
+      <p class="pick">Select a genre you like, or start with an <a data-link="emptyProject">empty project</a></p>
+      <ul class="genres"></ul>
+
+      <p class="note">
+        <span class="note-tag">Note</span>: the current version runs best in a <span class="warn">desktop browser</span>. The
+        mobile version is a bit laggy and has fewer features (we're working on it).
+      </p>
+    </main>
+    <script type="module" src="./daw.ts"></script>
+  </body>
+</html>

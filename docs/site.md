@@ -18,8 +18,10 @@ The list is `src/pages.ts`. The full page list comes on a separate sheet.
 
 | id | Type | Content |
 |---|---|---|
-| `AboutMe` | web page | `pages/about/`. Every link is in `pages/about/links.ts`. Links to pages not built yet (`portfolio`, `CV`, `contacts`, ...) show the plain desktop for now |
+| `AboutMe` | web page | `pages/about/`. Every link is in `pages/about/links.ts`. Links to pages not built yet (`portfolio`, `CV`, ...) show the plain desktop for now |
 | `MyMusic` | plugin | Ivamp |
+| `Contacts` | web page, popup | `pages/contacts/`, icon "Contact Me". A message form, sent as an email by the Worker (`POST /api/contact`, `worker/contact.ts`); a click on the address copies it |
+| `DAW` | web page, popup | `pages/daw/`, icon "Let's Make Music!". The same 321x460 layout on desktop and mobile. Genre buttons open IvanDAW presets (`https://ivancodes.dev/daw/?preset=<name>`, in `pages/daw/links.ts`) in a new tab; the GIF is About Me's own file |
 
 ## Link previews
 
@@ -37,9 +39,9 @@ On mobile the title bar and X are bigger and the canvas can't be moved.
 |---|---|---|---|
 | Content | Icons: links to pages or URLs | HTML page stored in this repo, white background, opened with `?mobile=` | External app, see [plugins.md](plugins.md) |
 | Desktop: position | Centred, draggable | Draggable | Centred, draggable |
-| Desktop: size | Small, fixed | Width and starting height in `src/pages.ts`. The visitor drags the bottom edge to change the height, which only changes the scroll area | The plugin's own size |
+| Desktop: size | Small, fixed | Width and starting height in `src/pages.ts`. The visitor drags the bottom edge to change the height, which only changes the scroll area. A `popup` page has a fixed size | The plugin's own size |
 | Desktop: scroll | None | Vertical only | None |
-| Mobile | Shrinks to fit the phone; icons keep their size and re-flow | Fullscreen, vertical scroll | Fullscreen |
+| Mobile | Shrinks to fit the phone; icons keep their size and re-flow | Fullscreen, vertical scroll. A `popup` page (Contact Me): a centred window of its fixed size, shrunk only if the phone is smaller | Fullscreen |
 
 ## Web pages
 
@@ -48,9 +50,17 @@ The site opens it in an iframe with `?mobile=true|false`; the page picks its lay
 A link to another site page sends `{ type: 'ivancodes:open', page: '<id>' }` to the parent (`src/protocol.ts`), so it
 opens in the site's window; everything else opens in a new tab.
 
+## Contact form
+
+`pages/contacts/` posts `{ message, email, website }` to `/api/contact`. The Worker checks it with the same rules as the
+page (`src/contact.ts`), allows 5 messages a minute per IP address, and emails it to `CONTACT_EMAIL` with the visitor's
+address as Reply-To. `website` is a hidden trap field: when a bot fills it in, nothing is sent. Sending needs Email Routing
+on the domain ([cloudflare.md](cloudflare.md), "Contact form"). `npm run dev` has no Worker, so Send shows an error there.
+
 ## Icons
 
-Original 32×32 pixel art in VGA colours, drawn by `scripts/make-icons.mjs` (`npm run icons`).
+Original 32×32 pixel art in VGA colours, drawn by `scripts/make-icons.mjs` (`npm run icons`), which also draws the genre
+buttons of Let's Make Music (`pages/daw/img/`).
 Shown at 96 px on desktop and 64 px on mobile, so every pixel stays square. No Microsoft icons are copied.
 
 ## Design sources

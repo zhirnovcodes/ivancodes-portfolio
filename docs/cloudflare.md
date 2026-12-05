@@ -1,8 +1,8 @@
 # Cloudflare setup
 
 `ivancodes.dev` is already on Cloudflare and the DAW is already deployed there. Three kinds of Workers share the domain.
-All are static files only, except that the portfolio runs a tiny Worker for `/` to set link-preview tags
-(`worker/index.ts`). The most specific route wins.
+All are static files only, except that the portfolio runs a tiny Worker for `/` to set link-preview tags and for
+`/api/*` to send the Contact Me form (`worker/index.ts`). The most specific route wins.
 
 | Route | Worker | Deployed from |
 |---|---|---|
@@ -52,6 +52,18 @@ Cloudflare's own Git integration: GitHub Actions does the deploying.
 
 7. Check `https://ivancodes.dev/`, `https://ivancodes.dev/?page=MyMusic` and that `https://ivancodes.dev/daw/` still works.
 
+## Contact form (Email Routing)
+
+The Contact Me form sends email through Cloudflare Email Routing (`send_email` in `wrangler.jsonc`). Do this once,
+**before** pushing the contact form, or the deploy fails:
+
+1. Dashboard → `ivancodes.dev` → Email → Email Routing → **Enable**. Let it add its MX and TXT records. (Only if no other
+   mail service uses `@ivancodes.dev`; Email Routing replaces its MX records.)
+2. Email Routing → Destination addresses → add `ivanzhirnov170991@gmail.com` and click the link in the email it sends.
+3. Push. Messages come from `contact@ivancodes.dev`; reply and it goes to the visitor (Reply-To).
+
+If messages stop arriving, check Workers & Pages → `ivancodes-portfolio` → Logs for `contact: send failed`.
+
 ## If something is wrong
 
 | You see | Cause |
@@ -59,4 +71,6 @@ Cloudflare's own Git integration: GitHub Actions does the deploying.
 | 522 on `ivancodes.dev` | The portfolio isn't deployed yet, or the route is missing (zone → Workers Routes). This is today's state. |
 | "My Music could not be loaded" | `/plugins/ivamp/` gives 404: Ivamp isn't released. |
 | Deploy fails: authentication error | The token lacks this account or the `ivancodes.dev` zone, or a secret is missing in that repo. |
+| Deploy fails on `send_email` / destination address | Email Routing is off, or the address is not verified ("Contact form" above). |
+| Contact Me: "The message could not be sent" | The same, or Gmail rejected it: see the Worker's logs. |
 | DNS error on `www.ivancodes.dev` | There is no `www` record. Optional: add a proxied one and a Redirect Rule to `https://ivancodes.dev`. |

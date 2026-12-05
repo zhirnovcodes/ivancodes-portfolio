@@ -13,6 +13,8 @@ export interface Win {
 export interface WinOptions {
   /** Desktop: the visitor can drag the bottom edge to change the height. The content scrolls inside. */
   resizable?: boolean;
+  /** Mobile: a centred window of the content's size (scaled down if the phone is smaller), not fullscreen. */
+  popup?: boolean;
 }
 
 const CROSS =
@@ -21,14 +23,16 @@ const CROSS =
 
 const screenSize = (): Size => ({ w: innerWidth, h: innerHeight });
 
-/** The Windows 95 frame shared by every page. Desktop: draggable by its title bar. Mobile: fullscreen. */
+/** The Windows 95 frame shared by every page. Desktop: draggable by its title bar. Mobile: fullscreen, or a fixed popup. */
 export function createWindow(title: string, mobile: boolean, onClose: () => void, opts: WinOptions = {}): Win {
   const abort = new AbortController();
   const { signal } = abort;
   const resizable = !!opts.resizable && !mobile;
+  /** Sized from its content and placed by `layout`; only mobile fullscreen windows are left to the CSS. */
+  const sized = !mobile || !!opts.popup;
 
   const root = document.createElement('section');
-  root.className = 'window';
+  root.className = opts.popup ? 'window popup' : 'window';
   root.setAttribute('aria-label', title);
   const bar = document.createElement('div');
   bar.className = 'titlebar';
@@ -64,7 +68,7 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
     onScale: () => {},
     setContentSize(size) {
       content = size;
-      if (!mobile) layout();
+      if (sized) layout();
     },
     destroy() {
       abort.abort();
@@ -109,6 +113,21 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
     handle.addEventListener('pointermove', (e) => active && move(e), { signal });
     handle.addEventListener('pointerup', drop, { signal });
     handle.addEventListener('lostpointercapture', drop, { signal });
+  }
+
+  if (sized && mobile) {
+    // Only a change of width (turning the phone): the on-screen keyboard can change the height, and the popup must
+    // not shrink while the visitor types.
+    let width = innerWidth;
+    addEventListener(
+      'resize',
+      () => {
+        if (innerWidth === width) return;
+        width = innerWidth;
+        layout();
+      },
+      { signal },
+    );
   }
 
   if (!mobile) {

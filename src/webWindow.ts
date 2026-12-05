@@ -8,7 +8,7 @@ import { createWindow } from './window.ts';
  * The returned function closes the window.
  */
 export function openWebPage(page: WebPage, mobile: boolean, onClose: () => void, onOpen: (id: string) => void): () => void {
-  const win = createWindow(page.title, mobile, onClose, { resizable: true });
+  const win = createWindow(page.title, mobile, onClose, { resizable: !page.popup, popup: page.popup });
   const frame = document.createElement('iframe');
   frame.title = page.title;
   frame.className = 'web';

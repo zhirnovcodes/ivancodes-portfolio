@@ -1,5 +1,6 @@
-// Draws the desktop icons: original 32x32 pixel art in the 16 VGA colours, written as SVG.
-// Run `npm run icons` after a change. Shown at whole multiples of 32px only (src/style.css, --icon).
+// Draws the desktop icons and the genre buttons of Let's Make Music: original 32x32 pixel art in the 16 VGA colours
+// (plus a skin tone), written as SVG. Run `npm run icons` after a change. Shown at whole multiples of 32px only
+// (src/style.css, --icon; pages/daw/daw.css).
 import { writeFileSync } from 'node:fs';
 
 const N = 32;
@@ -17,10 +18,25 @@ function grid() {
   const rect = (x, y, w, h, c) => {
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, c);
   };
-  return { px, set, rect };
+  /** Every pixel whose centre is within `r` of (cx, cy); `c` may be a function of (x, y, dx, dy, r). */
+  const disc = (cx, cy, r, c) => {
+    for (let y = Math.floor(cy - r); y <= cy + r; y++) {
+      for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+        const dx = x + 0.5 - cx;
+        const dy = y + 0.5 - cy;
+        const d = Math.hypot(dx, dy);
+        if (d <= r) set(x, y, typeof c === 'function' ? c(x, y, dx, dy, d) : c);
+      }
+    }
+  };
+  /** A bitmap: rows of characters, each mapped through `colours` (a space or '.' is left empty). */
+  const art = (x0, y0, rows, colours) =>
+    rows.forEach((row, y) => [...row].forEach((ch, x) => colours[ch] && set(x0 + x, y0 + y, colours[ch])));
+  return { px, set, rect, disc, art };
 }
 
-function save(name, { px }) {
+/** `dir`: where the SVG goes, from the repo root. */
+function save(name, { px }, dir = 'public/icons') {
   let out = '';
   for (let y = 0; y < N; y++) {
     for (let x = 0; x < N; ) {
@@ -32,7 +48,7 @@ function save(name, { px }) {
     }
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges">${out}</svg>\n`;
-  writeFileSync(new URL(`../public/icons/${name}.svg`, import.meta.url), svg);
+  writeFileSync(new URL(`../${dir}/${name}.svg`, import.meta.url), svg);
 }
 
 /** A CD with coloured reflections and a pair of notes in front of it. */
@@ -114,5 +130,256 @@ function aboutMe() {
   return g;
 }
 
+/** An envelope sealed with a red heart, with motion lines: a letter on its way. */
+function contactMe() {
+  const g = grid();
+  const R = '#ff0000';
+  const M = '#800000';
+  // Motion lines on the left.
+  g.rect(0, 12, 4, 1, W);
+  g.rect(1, 16, 3, 1, W);
+  g.rect(0, 20, 4, 1, W);
+  // Envelope body, lit from the top left.
+  g.rect(5, 7, 26, 19, K);
+  g.rect(6, 8, 24, 17, W);
+  g.rect(6, 24, 24, 1, S);
+  g.rect(29, 8, 1, 17, S);
+  // Flap: a V from the top corners to the middle, and the folds from the bottom corners.
+  for (let i = 0; i < 12; i++) {
+    g.set(6 + i, 8 + Math.floor(i * 0.75), G);
+    g.set(29 - i, 8 + Math.floor(i * 0.75), G);
+  }
+  for (let i = 0; i < 8; i++) {
+    g.set(6 + i, 24 - Math.floor(i * 0.6), S);
+    g.set(29 - i, 24 - Math.floor(i * 0.6), S);
+  }
+  // Heart seal where the flap meets.
+  const heart = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
+  heart.forEach((row, y) => [...row].forEach((c, x) => c === 'X' && g.set(14 + x, 14 + y, R)));
+  g.set(15, 15, W);
+  g.set(19, 17, M);
+  g.set(18, 18, M);
+  return g;
+}
+
+/** A little synth: a panel of knobs and a screen over a keyboard, with a note rising from it. */
+function makeMusic() {
+  const g = grid();
+  const R = '#ff0000';
+  const Y = '#ffff00';
+  const L = '#00ff00';
+  // Case, lit from the top left.
+  g.rect(0, 12, 32, 18, K);
+  g.rect(1, 13, 30, 16, S);
+  g.rect(1, 13, 30, 1, W);
+  g.rect(1, 13, 1, 16, W);
+  g.rect(30, 14, 1, 15, G);
+  // Panel: a green screen and three knobs.
+  g.rect(3, 15, 9, 4, K);
+  g.rect(4, 16, 7, 2, '#008000');
+  g.rect(5, 16, 1, 1, L);
+  g.rect(6, 17, 2, 1, L);
+  g.rect(8, 16, 2, 1, L);
+  for (const [x, c] of [[15, R], [20, Y], [25, B]]) {
+    g.rect(x, 15, 4, 4, K);
+    g.rect(x + 1, 16, 2, 2, c);
+    g.set(x + 1, 16, W);
+  }
+  // Keys: white ones three pixels wide, black ones over the gaps (C D E | F G A B pattern).
+  g.rect(2, 20, 28, 8, K);
+  for (let k = 0; k < 9; k++) g.rect(3 + k * 3, 21, 2, 6, W);
+  for (const k of [0, 1, 3, 4, 5, 7, 8]) if (k < 8) g.rect(4 + k * 3, 21, 2, 3, K);
+  // A note above, with a white halo.
+  const note = [
+    [20, 2, 2, 8],
+    [21, 1, 6, 2],
+    [25, 3, 2, 2],
+    [17, 8, 4, 3],
+  ];
+  for (const [x, y, w, h] of note) g.rect(x - 1, y - 1, w + 2, h + 2, W);
+  for (const [x, y, w, h] of note) g.rect(x, y, w, h, K);
+  g.rect(18, 9, 2, 1, B);
+  return g;
+}
+
+/** Tutorial: a big blue question mark. */
+function tutorial() {
+  const g = grid();
+  const glyph = [
+    '.XXXXXX.',
+    'XXX..XXX',
+    'XX....XX',
+    '......XX',
+    '.....XXX',
+    '....XXX.',
+    '...XXX..',
+    '...XX...',
+    '........',
+    '...XX...',
+    '...XX...',
+  ];
+  // Drawn at 2x: a grey drop shadow, a black outline, then the blue mark with a light edge.
+  const big = (dx, dy, c) => glyph.forEach((row, y) => [...row].forEach((ch, x) => ch === 'X' && g.rect(dx + x * 2, dy + y * 2, 2, 2, c)));
+  big(9, 7, G);
+  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1]]) big(8 + ox, 5 + oy, K);
+  big(8, 5, B);
+  glyph.forEach((row, y) => [...row].forEach((ch, x) => ch === 'X' && g.set(8 + x * 2, 5 + y * 2, '#00ffff')));
+  return g;
+}
+
+/** House: a disco ball on its string, mirror tiles lit from the top left, with sparkles. */
+function house() {
+  const g = grid();
+  g.rect(16, 0, 1, 7, K);
+  const cx = 16.5;
+  const cy = 18;
+  g.disc(cx, cy, 12, K);
+  g.disc(cx, cy, 11, (x, y, dx, dy, d) => {
+    // Tile seams: a grid that bends a little toward the edges, like a sphere.
+    const u = Math.round(dx * (1 + d / 30));
+    const v = Math.round(dy * (1 + d / 30));
+    if (((u % 3) + 3) % 3 === 0 || ((v % 3) + 3) % 3 === 0) return G;
+    const light = -dx - dy - d * 0.6; // brighter to the top left
+    if (light > 2) return W;
+    if (light > -10) return (x * 7 + y * 3) % 5 === 0 ? '#00ffff' : S;
+    return (x * 5 + y) % 7 === 0 ? '#ff00ff' : G;
+  });
+  // A bright glint and two sparkles.
+  g.rect(9, 11, 2, 2, W);
+  for (const [x, y, c] of [[4, 4, '#ffff00'], [27, 6, W]]) {
+    g.rect(x - 2, y, 5, 1, c);
+    g.rect(x, y - 2, 1, 5, c);
+  }
+  g.set(29, 28, '#ffff00');
+  g.set(2, 26, W);
+  return g;
+}
+
+/** Hard Techno: a black knitted balaclava, eyes and mouth showing. */
+function hardTechno() {
+  const g = grid();
+  const F = '#ffcc99'; // skin
+  const D = '#404040';
+  // Head: an egg shape, slightly wider at the top.
+  for (let y = 2; y < 31; y++) {
+    const t = (y - 15) / 14;
+    const half = Math.round(12 * Math.sqrt(Math.max(0, 1 - t * t)) * (y < 15 ? 1 : 1 - (y - 15) / 60));
+    g.rect(16 - half, y, half * 2, 1, K);
+  }
+  // Knit ribs, and a soft light on the top left.
+  for (let y = 4; y < 30; y++) for (let x = 5; x < 27; x++) if (g.px[y][x] === K && x % 3 === 0 && y % 2 === 0) g.set(x, y, D);
+  for (const [x, y] of [[10, 4], [8, 6], [7, 8], [6, 10]]) g.rect(x, y, 2, 1, G);
+  // Eye slit with two eyes.
+  g.rect(7, 11, 18, 6, F);
+  g.rect(7, 11, 18, 1, '#c08060');
+  for (const x of [9, 18]) {
+    g.rect(x, 13, 5, 3, W);
+    g.rect(x + 2, 13, 2, 3, K);
+  }
+  g.rect(15, 12, 2, 5, '#c08060');
+  // Mouth hole.
+  g.rect(12, 21, 8, 5, F);
+  g.rect(11, 22, 1, 3, F);
+  g.rect(20, 22, 1, 3, F);
+  g.rect(13, 23, 6, 1, '#800000');
+  return g;
+}
+
+/** Dream Pop: a shooting star with a rainbow-pastel trail. */
+function dreamPop() {
+  const g = grid();
+  const Y = '#ffff00';
+  // Trail: three lines from the bottom left toward the star, broken up as it fades.
+  const trail = [
+    [0, '#ff00ff'],
+    [2, '#00ffff'],
+    [4, W],
+  ];
+  for (const [o, c] of trail) {
+    for (let i = 0; i < 17; i++) {
+      if (i < 7 && i % 2) continue;
+      g.set(2 + i, 27 - i + o - 2, c);
+      g.set(2 + i + 1, 27 - i + o - 2, c);
+    }
+  }
+  // Five-pointed star: pixels inside the polygon.
+  const cx = 22.5;
+  const cy = 10;
+  const pts = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5 + 0.25;
+    const r = i % 2 ? 4.2 : 9.5;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  });
+  const inside = (x, y) => {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i];
+      const [xj, yj] = pts[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  const fill = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (inside(x + 0.5, y + 0.5)) fill.push([x, y]);
+  for (const [x, y] of fill) for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.set(x + ox, y + oy, K);
+  for (const [x, y] of fill) g.set(x, y, Y);
+  for (const [x, y] of fill) if (x + y < cx + cy - 5) g.set(x, y, W);
+  // Tiny stars.
+  for (const [x, y] of [[5, 6], [28, 25], [12, 3]]) {
+    g.set(x, y, W);
+    g.set(x - 1, y, S);
+    g.set(x + 1, y, S);
+    g.set(x, y - 1, S);
+    g.set(x, y + 1, S);
+  }
+  return g;
+}
+
+/** Hip Hop: a boombox with two big speakers and a tape deck. */
+function hipHop() {
+  const g = grid();
+  // Handle.
+  g.rect(7, 3, 18, 2, K);
+  g.rect(7, 3, 2, 7, K);
+  g.rect(23, 3, 2, 7, K);
+  g.rect(9, 4, 14, 1, G);
+  // Body, lit from the top left.
+  g.rect(0, 9, 32, 20, K);
+  g.rect(1, 10, 30, 18, S);
+  g.rect(1, 10, 30, 1, W);
+  g.rect(1, 10, 1, 18, W);
+  g.rect(30, 11, 1, 17, G);
+  g.rect(2, 27, 28, 1, G);
+  // Buttons along the top.
+  for (const [x, c] of [[12, '#ff0000'], [15, '#00ff00'], [18, '#ffff00']]) g.rect(x, 11, 2, 2, c);
+  // Speakers: a rim, a cone and a dust cap.
+  for (const sx of [7, 25]) {
+    g.disc(sx, 20, 6, K);
+    g.disc(sx, 20, 5, G);
+    g.disc(sx, 20, 3.6, '#404040');
+    g.disc(sx, 20, 1.6, K);
+    g.set(sx - 3, 17, S);
+    g.set(sx - 2, 16, S);
+  }
+  // Tape deck in the middle: a window with two reels.
+  g.rect(12, 15, 8, 10, K);
+  g.rect(13, 16, 6, 8, G);
+  g.rect(13, 18, 6, 3, '#000080');
+  g.set(14, 19, W);
+  g.set(17, 19, W);
+  return g;
+}
+
 save('my-music', myMusic());
 save('about-me', aboutMe());
+save('contact-me', contactMe());
+save('make-music', makeMusic());
+for (const [name, draw] of [
+  ['tutorial', tutorial],
+  ['house', house],
+  ['hard-techno', hardTechno],
+  ['dream-pop', dreamPop],
+  ['hip-hop', hipHop],
+]) {
+  save(name, draw(), 'pages/daw/img');
+}

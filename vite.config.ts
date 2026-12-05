@@ -26,7 +26,14 @@ export default defineConfig({
   build: {
     target: 'es2022',
     // Web pages (docs/site.md) are separate HTML files, opened in an iframe at /pages/<name>/.
-    rolldownOptions: { input: { main: 'index.html', about: 'pages/about/index.html' } },
+    rolldownOptions: {
+      input: {
+        main: 'index.html',
+        about: 'pages/about/index.html',
+        contacts: 'pages/contacts/index.html',
+        daw: 'pages/daw/index.html',
+      },
+    },
   },
   server: {
     // Plugins are separate deployments, so `npm run dev` shows the released ones.

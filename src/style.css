@@ -62,3 +62,6 @@ body { font: 14px/1.2 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000;
 .mobile .close svg { width: 16px; height: 16px; }
 .mobile .window-body { flex: 1; min-height: 0; }
 .mobile .window iframe { width: 100%; height: 100%; }
+/* Mobile popups (small web pages such as Contact Me): a centred window of a fixed size, placed by src/window.ts. */
+.mobile .window.popup { inset: auto; display: block; }
+.mobile .window.popup .window-body { flex: none; }

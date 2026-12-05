@@ -3,7 +3,7 @@
  * `page`: a page of this site (`?page=<id>`), opened in the site's own window.
  * `url`: anywhere else, opened in a new tab.
  */
-export type Target = { page: string } | { url: string };
+import type { Target } from '../wire.ts';
 
 export interface IconLink {
   label: string;
