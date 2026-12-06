@@ -10,7 +10,7 @@ import { readOpen, readSize } from '../src/protocol.ts';
 import { CONTACT_EMAIL, MAX_MESSAGE, readContact } from '../src/contact.ts';
 import { buildEmail, handleContact, type ContactEnv } from '../worker/contact.ts';
 import { GENRES, presetUrl } from '../pages/daw/links.ts';
-import { TOPICS } from '../pages/work/projects.ts';
+import { EXPERIENCE, TOPICS, projectId } from '../pages/work/projects.ts';
 
 test('mobile: the parameter wins, else detection', () => {
   assert.equal(readMobile('?mobile=true', () => false), true);
@@ -181,4 +181,54 @@ test("What I'm Working On: a desktop folder of two pages, both with their projec
     assert.ok(cats.length > 0 && cats.every((c) => c.name && c.projects.length > 0));
   }
   assert.equal(TOPICS.music.find((c) => c.name === 'VST')?.projects.length, 5);
+});
+
+test('Little Physics: a desktop icon that opens Game Development on Little Physics', () => {
+  const p = findPage('littlephysics'); // About Me links here
+  assert.equal(p?.kind, 'web');
+  assert.ok(DESKTOP.includes(p.id));
+  assert.ok(existsSync(new URL(`../public${p.icon}`, import.meta.url)), 'run npm run icons');
+  const games = findPage('myworkgames');
+  assert.equal(games?.kind, 'web');
+  assert.equal(p.url, games.url);
+  const project = TOPICS.games.flatMap((c) => c.projects).find((x) => projectId(x) === p.project);
+  assert.equal(project?.name, 'Little Physics');
+  assert.ok(project.sections?.some((s) => s.blocks.some((b) => b.kind === 'links' && b.items[0].url.includes('assetstore.unity.com'))));
+});
+
+test("What I'm Working On: every game project shows something, with its pictures and videos in place", () => {
+  const file = (name: string) => new URL(`../pages/work/img/${name}`, import.meta.url);
+  for (const cat of TOPICS.games) {
+    for (const p of cat.projects) {
+      assert.ok(p.sections?.length, `${p.name} has nothing to show`);
+      assert.ok(p.icon?.endsWith('.svg') && existsSync(file(p.icon)), `${p.name}: run npm run icons`);
+    }
+  }
+  const projects = [...Object.values(TOPICS).flat().flatMap((c) => c.projects), ...EXPERIENCE];
+  const blocks = projects.flatMap((p) => p.sections ?? []).flatMap((s) => s.blocks);
+  for (const b of blocks) {
+    if (b.kind === 'images') for (const i of b.items) assert.ok(existsSync(file(i.file)) && i.alt, i.file);
+    if (b.kind === 'youtube') assert.match(b.id, /^[\w-]{11}$/);
+    if (b.kind === 'vimeo') assert.match(b.id, /^\d+$/);
+    if (b.kind === 'video') assert.ok(b.src.startsWith('https://'), b.src);
+  }
+  assert.ok(blocks.some((b) => b.kind === 'youtube'), 'YouTube plays on the page');
+  const needs = TOPICS.games.flatMap((c) => c.projects).find((p) => p.name === 'Little Needs');
+  assert.deepEqual(needs?.sections?.map((s) => s.title), ['Little Needs', 'Little Actions']);
+});
+
+test('Work Experience: a desktop icon, and a button with a picture for every game of the old projects page', () => {
+  const p = findPage('workexperience');
+  assert.equal(p?.kind, 'web');
+  assert.equal(p.url, '/pages/work/experience/');
+  assert.equal(p.maximizable, true);
+  assert.ok(DESKTOP.includes(p.id));
+  assert.ok(existsSync(new URL(`../public${p.icon}`, import.meta.url)), 'run npm run icons');
+  assert.equal(EXPERIENCE.length, 7);
+  for (const x of EXPERIENCE) {
+    assert.ok(x.icon && existsSync(new URL(`../pages/work/img/${x.icon}`, import.meta.url)), x.name);
+    assert.ok(x.sections?.[0].blocks.some((b) => b.kind === 'list'), x.name);
+  }
+  assert.equal(new Set(EXPERIENCE.map(projectId)).size, EXPERIENCE.length);
+  assert.equal(projectId(EXPERIENCE[2]), 'om-nom-run');
 });

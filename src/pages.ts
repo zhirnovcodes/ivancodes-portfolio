@@ -46,6 +46,8 @@ export interface WebPage extends BasePage {
    * The page must lay itself out for any width from `width` up.
    */
   maximizable?: boolean;
+  /** Opens the page on one of its items (`?project=`), for pages that have several: see pages/work/projects.ts. */
+  project?: string;
 }
 
 export type Page = PluginPage | WebPage | FolderPage;
@@ -130,10 +132,38 @@ export const PAGES: readonly Page[] = [
     description:
       "Ivan's game projects: Little Planet Keeper, Little Physics and Little Needs, plus freelance work and prototypes.",
   },
+  {
+    // The Game Development page, opened on Little Physics. Listed after MyWorkGames, whose link-preview tags the
+    // shared HTML file gets at build time (vite.config.ts); the Worker swaps in these for ?page=LittlePhysics.
+    id: 'LittlePhysics',
+    kind: 'web',
+    title: 'Little Physics',
+    icon: '/icons/little-physics.svg',
+    url: '/pages/work/games/',
+    project: 'little-physics',
+    width: 494,
+    height: 554,
+    maximizable: true,
+    description:
+      'Little Physics: a Unity ECS physics package for large-scale simulations of up to 1,000,000 entities. On the Unity Asset Store.',
+  },
+  {
+    // The same layout as What I'm Working On (pages/work/), with one list of projects instead of categories.
+    id: 'WorkExperience',
+    kind: 'web',
+    title: 'Work Experience',
+    icon: '/icons/work-experience.svg',
+    url: '/pages/work/experience/',
+    width: 494,
+    height: 554,
+    maximizable: true,
+    description:
+      'Games Ivan worked on: Cut the Rope Daily, Om Nom: Run, Evo Pop, Zynga Poker, Wheel of Fortune, World Poker Club and more.',
+  },
 ];
 
 /** Pages with an icon on the desktop, in order. */
-export const DESKTOP: readonly string[] = ['AboutMe', 'MyMusic', 'Contacts', 'DAW', 'MyWork'];
+export const DESKTOP: readonly string[] = ['AboutMe', 'MyMusic', 'Contacts', 'DAW', 'MyWork', 'WorkExperience', 'LittlePhysics'];
 
 export function findPage(id: string | null | undefined): Page | undefined {
   const wanted = id?.trim().toLowerCase();

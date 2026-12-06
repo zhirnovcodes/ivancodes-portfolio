@@ -34,6 +34,7 @@ export default defineConfig({
         daw: 'pages/daw/index.html',
         workMusic: 'pages/work/music/index.html',
         workGames: 'pages/work/games/index.html',
+        workExperience: 'pages/work/experience/index.html',
       },
     },
   },

@@ -1,7 +1,8 @@
 /*
- * What I'm Working On (Music, Game Development). Sizes follow docs/Design/My Projects: on desktop (DESK.svg) a teal strip
- * of categories on the left, widened from the design's 90px to 114px so "Freelance and" fits on a line, and the white view
- * on the right. The page is as wide as its window: maximized, only the view grows. On mobile (phone.svg) the strip runs
+ * What I'm Working On (Music, Game Development) and Work Experience. Sizes follow docs/Design/My Projects: on desktop
+ * (DESK.svg) a teal strip of categories on the left, widened from the design's 90px to 114px so "Freelance and" fits on
+ * a line, and the white view on the right. Work Experience (.flat) has no categories: one column of buttons, in the
+ * design's 90px. The page is as wide as its window: maximized, only the view grows. On mobile (phone.svg) the strip runs
  * along the top at the design's fixed height, its category names on their side, wrapped onto a second line when long.
  */
 @font-face {
@@ -17,6 +18,8 @@
   --shadow: #808080;
   --dark: #000000;
   --empty: #d9d9d9; /* a project button before its picture */
+  --title: #030081;
+  --link: #0000ff;
   --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hilite);
   --pressed: inset -1px -1px var(--light), inset 1px 1px var(--dark), inset -2px -2px var(--hilite), inset 2px 2px var(--shadow);
   /* The strip's scroll thumb: see-through grey with a soft bevel. */
@@ -50,14 +53,27 @@ main { display: flex; gap: 8px; height: 100%; }
 .category ul { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 11px 0 10px; }
 .category li { width: 80px; }
 
-/* Project buttons: a picture (grey for now) and a caption. They do nothing yet. */
-.category button { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: 0;
+/* Work Experience: one column of buttons, no frames. */
+.projects.flat { width: 90px; }
+.flat ul { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 5px 0 10px; }
+.flat li { width: 64px; }
+
+/*
+ * Project buttons: a 22x24 pixel picture at 2x (grey until it has one) and a caption. The chosen one's caption is
+ * highlighted like a selected desktop icon. Projects with nothing to show yet are disabled, and look the same.
+ */
+.projects button { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: 0;
   background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.projects button:disabled { cursor: default; }
 .face { width: 44px; height: 48px; background: var(--empty); box-shadow: 2px 2px 2px rgb(0 0 0 / 25%); }
+.face img { display: block; width: 44px; height: 48px; image-rendering: pixelated; }
+.face img.photo { image-rendering: auto; }
 .label { margin-top: 5px; padding: 0 1px; font-size: 12px; line-height: 12px; text-align: center; overflow-wrap: anywhere; }
-.category button:active .face { transform: translate(1px, 1px); box-shadow: 1px 1px 1px rgb(0 0 0 / 25%); }
-.category button:focus-visible { outline: 0; }
-.category button:focus-visible .label { outline: 1px dotted #fff; }
+.projects button:enabled:active .face { transform: translate(1px, 1px); box-shadow: 1px 1px 1px rgb(0 0 0 / 25%); }
+.projects button[aria-pressed='true'] .face { outline: 1px dotted #fff; outline-offset: 2px; }
+.projects button[aria-pressed='true'] .label { background: var(--title); }
+.projects button:focus-visible { outline: 0; }
+.projects button:focus-visible .label { outline: 1px dotted #fff; }
 
 /* The view: white, with a Win95 scroll bar */
 .view { flex: 1; min-width: 0; background: #fff; overflow: hidden scroll; }
@@ -72,6 +88,42 @@ main { display: flex; gap: 8px; height: 100%; }
 .view::-webkit-scrollbar-button:single-button:vertical:increment {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E"); }
 
+/*
+ * The chosen project, laid out like the old portfolio (heading, status, video, text, lists, pictures, links) in the
+ * site's Win95 style: W95FA, a navy title bar per section, blue links, players and pictures in sunken frames.
+ */
+/* Maximized, the text and players stop at a readable width, centred. */
+.view article { max-width: 800px; margin: 0 auto; padding: 10px 12px 16px; font-size: 16px; line-height: 17px; }
+.view section + section { margin-top: 24px; }
+.view p, .view .list, .view .pictures { margin: 10px 0 0; }
+.heading { margin: 0; padding: 3px 6px; background: var(--title); color: #fff; font-size: 18px; font-weight: normal;
+  line-height: 19px; }
+.status { display: inline-block; padding: 2px 6px; background: var(--face); box-shadow: var(--raised); font-size: 14px;
+  line-height: 15px; }
+
+/* A big raised button whose caption runs through the rainbow. Colours dark enough to read on the grey face. */
+.action { text-align: center; }
+.view .big-button { display: inline-block; padding: 9px 20px 10px; background: var(--face); box-shadow: var(--raised),
+  2px 2px 4px rgb(0 0 0 / 25%); font-size: 22px; line-height: 22px; text-decoration: none; }
+.view .big-button:active { box-shadow: var(--pressed); }
+.view .big-button:active .rainbow { position: relative; top: 1px; left: 1px; }
+.view .big-button:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+/* The gradient holds the rainbow twice and is twice the text's width, so the text always shows all of it as it slides. */
+.rainbow { color: #c00000; background: linear-gradient(90deg, #d00000, #d06000, #a08000, #008000, #0050e0, #6000d0, #b000a0,
+  #d00000, #d06000, #a08000, #008000, #0050e0, #6000d0, #b000a0, #d00000) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: rainbow 3s linear infinite; }
+@keyframes rainbow { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .rainbow { animation: none; } }
+.list { padding-left: 18px; list-style: square; }
+.list li + li { margin-top: 4px; }
+.view a { color: var(--link); }
+.view a:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+.screen { margin-top: 10px; padding: 2px; background: var(--face); box-shadow: var(--pressed); }
+.screen iframe, .screen video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
+.pictures { display: flex; flex-wrap: wrap; gap: 8px; }
+.picture { flex: 1 1 200px; min-width: 0; margin: 0; padding: 2px; background: var(--face); box-shadow: var(--pressed); }
+.picture img { display: block; width: 100%; height: auto; }
+
 /* Mobile: the strip along the top scrolls sideways; each category's name stands on its side, reading upward. */
 .mobile main { flex-direction: column; gap: 12px; padding: 0 6px 6px; box-sizing: border-box; }
 .mobile .projects { display: flex; gap: 8px; width: auto; padding: 8px 7px 7px; overflow: scroll hidden; }
@@ -83,3 +135,8 @@ main { display: flex; gap: 8px; height: 100%; }
 /* Wide enough that every caption takes at most two lines, so the strip keeps its height. */
 .mobile .category li { width: 58px; }
 .mobile .view { flex: 1; min-height: 0; }
+/* Work Experience: one row, as tall as the categories, so the strip has the same height. */
+.mobile .projects.flat { width: auto; }
+.mobile .flat ul { flex-direction: row; align-items: flex-start; gap: 2px; height: 91px; box-sizing: border-box;
+  padding: 7px 0 0; }
+.mobile .flat li { flex: none; width: 58px; }

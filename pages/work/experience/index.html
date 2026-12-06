@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- head-meta: title, canonical and link-preview tags from src/meta.ts (vite.config.ts) -->
+    <script>
+      // Before the first paint, so the right layout shows at once. The site always passes ?mobile=.
+      document.documentElement.classList.toggle('mobile', new URLSearchParams(location.search).get('mobile') === 'true');
+    </script>
+    <link rel="stylesheet" href="../work.css" />
+  </head>
+  <body>
+    <main data-topic="experience">
+      <h1 class="sr-only">Work Experience</h1>
+      <!-- Project buttons (EXPERIENCE in pages/work/projects.ts): on the left on desktop, along the top on mobile. -->
+      <nav class="projects" aria-label="Projects"></nav>
+      <!-- The chosen project will show here. -->
+      <div class="view"></div>
+    </main>
+    <script type="module" src="../work.ts"></script>
+  </body>
+</html>

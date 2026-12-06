@@ -33,7 +33,9 @@ export function openWebPage(page: WebPage, mobile: boolean, onClose: () => void,
   addEventListener('message', onMessage);
 
   // Set before the iframe enters the page, so its history has one entry and Back works.
-  frame.src = pluginSrc(page.url, mobile, location.href);
+  const src = new URL(pluginSrc(page.url, mobile, location.href));
+  if (page.project) src.searchParams.set('project', page.project);
+  frame.src = src.href;
   document.body.append(win.root);
   win.setContentSize({ w: page.width, h: page.height });
 

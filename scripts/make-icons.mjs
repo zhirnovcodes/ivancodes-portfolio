@@ -10,10 +10,11 @@ const S = '#c0c0c0';
 const G = '#808080';
 const B = '#0000ff';
 
-function grid() {
-  const px = Array.from({ length: N }, () => Array(N).fill(null));
+/** A blank picture: 32x32 unless told otherwise. */
+function grid(w = N, h = N) {
+  const px = Array.from({ length: h }, () => Array(w).fill(null));
   const set = (x, y, c) => {
-    if (x >= 0 && y >= 0 && x < N && y < N) px[y][x] = c;
+    if (x >= 0 && y >= 0 && x < w && y < h) px[y][x] = c;
   };
   const rect = (x, y, w, h, c) => {
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) set(i, j, c);
@@ -32,22 +33,22 @@ function grid() {
   /** A bitmap: rows of characters, each mapped through `colours` (a space or '.' is left empty). */
   const art = (x0, y0, rows, colours) =>
     rows.forEach((row, y) => [...row].forEach((ch, x) => colours[ch] && set(x0 + x, y0 + y, colours[ch])));
-  return { px, set, rect, disc, art };
+  return { px, w, h, set, rect, disc, art };
 }
 
 /** `dir`: where the SVG goes, from the repo root. */
-function save(name, { px }, dir = 'public/icons') {
+function save(name, { px, w: gw, h: gh }, dir = 'public/icons') {
   let out = '';
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; ) {
+  for (let y = 0; y < gh; y++) {
+    for (let x = 0; x < gw; ) {
       const c = px[y][x];
       let w = 1;
-      while (x + w < N && px[y][x + w] === c) w++;
+      while (x + w < gw && px[y][x + w] === c) w++;
       if (c) out += `<path fill="${c}" d="M${x} ${y}h${w}v1h-${w}z"/>`;
       x += w;
     }
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges">${out}</svg>\n`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${gw}" height="${gh}" viewBox="0 0 ${gw} ${gh}" shape-rendering="crispEdges">${out}</svg>\n`;
   writeFileSync(new URL(`../${dir}/${name}.svg`, import.meta.url), svg);
 }
 
@@ -296,6 +297,203 @@ function workGames() {
   return g;
 }
 
+/** Work Experience: a brown briefcase with a handle, a strap across and a brass clasp, lit from the top left. */
+function workExperience() {
+  const g = grid();
+  const L = '#c08040'; // leather
+  const D = '#804000'; // its shade
+  const H = '#e0a060'; // its light
+  const Y = '#ffff00';
+  const O = '#808000';
+  // Handle: a black loop on top.
+  g.rect(11, 3, 10, 2, K);
+  g.rect(10, 4, 2, 6, K);
+  g.rect(20, 4, 2, 6, K);
+  g.rect(12, 5, 8, 1, G);
+  // Body.
+  g.rect(2, 9, 28, 20, K);
+  g.rect(1, 10, 30, 18, K);
+  g.rect(3, 10, 26, 18, L);
+  g.rect(2, 11, 28, 16, L);
+  g.rect(3, 10, 26, 1, H);
+  g.rect(2, 11, 1, 15, H);
+  g.rect(29, 12, 1, 15, D);
+  g.rect(3, 27, 26, 1, D);
+  // The lid's edge and a strap across it.
+  g.rect(2, 16, 28, 1, D);
+  g.rect(2, 17, 28, 1, H);
+  // A brass clasp in the middle of the lid's edge.
+  g.rect(13, 14, 6, 5, K);
+  g.rect(14, 15, 4, 3, Y);
+  g.rect(14, 15, 4, 1, W);
+  g.rect(17, 16, 1, 2, O);
+  // Corner studs.
+  for (const [x, y] of [[4, 12], [27, 12], [4, 25], [27, 25]]) g.set(x, y, K);
+  return g;
+}
+
+// Project buttons of What I'm Working On (pages/work/img/): 22x24, shown at 2x to fill the 44x48 button.
+const PW = 22;
+const PH = 24;
+
+/** Stars on a night sky: white ones, and dimmer grey ones. */
+function stars(g, bright, dim) {
+  for (const [x, y] of bright) g.set(x, y, W);
+  for (const [x, y] of dim) g.set(x, y, G);
+}
+
+/** Little Planet Keeper: a teal planet in a dark starry sky, with pink and green creatures dotted over it. */
+function littlePlanetKeeper() {
+  const g = grid(PW, PH);
+  g.rect(0, 0, PW, PH, K);
+  stars(g, [[2, 2], [18, 3], [4, 21], [19, 20], [15, 0], [1, 11]], [[8, 1], [20, 10], [12, 23], [0, 17], [21, 15]]);
+  const cx = 11;
+  const cy = 12.5;
+  g.disc(cx, cy, 8, (x, y, dx, dy, d) => {
+    if (d > 7.2) return '#004040'; // the dark rim
+    const lit = -dx - dy; // lit from the top left
+    if (lit > 8 && d > 4) return '#00ffff';
+    if (lit < -6) return '#005c5c';
+    return '#008080';
+  });
+  for (const [x, y] of [[7, 10], [12, 8], [14, 15], [8, 16], [16, 11]]) g.set(x, y, '#ff00ff');
+  for (const [x, y] of [[10, 12], [15, 8], [11, 17], [5, 13], [13, 11]]) g.set(x, y, '#00ff00');
+  return g;
+}
+
+/** Little Physics: a black hole with a light green swirl of matter around it, on a dark sky. */
+function littlePhysics() {
+  const g = grid(PW, PH);
+  g.rect(0, 0, PW, PH, '#000020');
+  stars(g, [[2, 3], [19, 2], [3, 20], [20, 21]], [[10, 0], [0, 12], [21, 9], [13, 23], [7, 22]]);
+  blackHole(g, 11, 12, 1);
+  // Where the arms are empty the sky shows through.
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) if (g.px[y][x] === null) g.set(x, y, '#000020');
+  return g;
+}
+
+/** A black hole with two light green spiral arms around it, `k` times the 22x24 button's size. Gaps are left empty. */
+function blackHole(g, cx, cy, k) {
+  g.disc(cx, cy, 9.5 * k, (x, y, dx, dy, dist) => {
+    const d = dist / k;
+    // Two spiral arms: the angle bends with the distance.
+    const arm = (((Math.atan2(dy, dx) + d * 0.55) % Math.PI) + Math.PI) % Math.PI;
+    if (d > 8) return arm < 0.9 ? '#008000' : null;
+    if (d > 6) return arm < 1.4 ? '#00c000' : '#004000';
+    if (d > 4.6) return arm < 2 ? '#80ff80' : '#00c000';
+    if (d > 3.6) return '#e0ffe0'; // the bright inner edge
+    return K;
+  });
+}
+
+/** The desktop's Little Physics: the button's black hole, bigger, with particles flying off it. */
+function littlePhysicsIcon() {
+  const g = grid();
+  blackHole(g, 16, 16, 1.6);
+  for (const [x, y] of [[2, 5], [29, 3], [1, 27], [30, 26], [6, 1], [26, 30]]) g.set(x, y, '#80ff80');
+  for (const [x, y] of [[4, 3], [28, 29], [31, 12], [0, 18]]) g.set(x, y, W);
+  return g;
+}
+
+/** Little Needs: a blue and white fish in deep water, with bubbles. */
+function littleNeeds() {
+  const g = grid(PW, PH);
+  const D = '#000080';
+  const L = '#0080ff';
+  g.rect(0, 0, PW, PH, D);
+  // Body: an oval, blue on top and white below, outlined in black.
+  const inBody = (x, y) => ((x + 0.5 - 12) / 7.5) ** 2 + ((y + 0.5 - 13) / 5) ** 2 <= 1;
+  for (let y = 0; y < PH; y++) {
+    for (let x = 0; x < PW; x++) {
+      if (!inBody(x, y)) continue;
+      const edge = !inBody(x - 1, y) || !inBody(x + 1, y) || !inBody(x, y - 1) || !inBody(x, y + 1);
+      g.set(x, y, edge ? K : y < 13 ? (x + y) % 5 === 0 ? L : B : W);
+    }
+  }
+  // Tail on the left, and a fin on top.
+  g.art(0, 8, ['K....', 'KK...', 'KBK..', 'KBBK.', 'KBBBK', 'KBBBK', 'KBBK.', 'KBK..', 'KK...', 'K....'], { K, B });
+  g.art(9, 6, ['..KK', '.KBK', 'KBBK'], { K, B });
+  // Eye and mouth.
+  g.rect(15, 11, 2, 2, W);
+  g.set(16, 12, K);
+  g.set(19, 14, K);
+  // Bubbles.
+  for (const [x, y] of [[20, 4], [18, 2], [21, 1]]) g.set(x, y, '#00ffff');
+  g.rect(19, 6, 2, 2, '#00ffff');
+  g.set(19, 6, W);
+  return g;
+}
+
+/** Lost In a Cave: a rock wall with a dark cave mouth, a flashlight glowing deep inside. */
+function lostInACave() {
+  const g = grid(PW, PH);
+  const R = '#606060';
+  // Rock: blocks of grey, lit from the top left, with dark cracks.
+  for (let y = 0; y < PH; y++) {
+    for (let x = 0; x < PW; x++) {
+      const n = (x * 7 + y * 13 + ((x * y) % 5)) % 11;
+      g.set(x, y, n < 2 ? S : n < 8 ? G : R);
+    }
+  }
+  for (const [x, y, w] of [[1, 4, 5], [13, 2, 6], [0, 15, 3], [17, 13, 5], [5, 9, 3]]) g.rect(x, y, w, 1, '#404040');
+  // The mouth: an arch from the floor, black inside.
+  const inMouth = (x, y) => ((x + 0.5 - 11) / 7) ** 2 + ((y + 0.5 - 24) / 15) ** 2 <= 1;
+  for (let y = 0; y < PH; y++) {
+    for (let x = 0; x < PW; x++) {
+      if (!inMouth(x, y)) continue;
+      g.set(x, y, !inMouth(x, y - 1) || !inMouth(x - 1, y) || !inMouth(x + 1, y) ? '#202020' : K);
+    }
+  }
+  // Teeth of rock hanging over the opening.
+  g.art(7, 10, ['G...G...G', 'G...G....', '....G....'], { G });
+  // The flashlight: a yellow glow with its beam on the floor.
+  g.rect(10, 16, 2, 2, '#ffff00');
+  g.set(10, 16, W);
+  g.rect(9, 18, 4, 1, '#808000');
+  g.rect(8, 20, 6, 1, '#404000');
+  // Floor.
+  g.rect(0, 23, PW, 1, '#404040');
+  return g;
+}
+
+/** Ivan Codes: the YouTube channel. A red play button on white. */
+function ivanCodes() {
+  const g = grid(PW, PH);
+  const R = '#ff0000';
+  g.rect(0, 0, PW, PH, W);
+  // A rounded red box with a soft grey shadow.
+  g.rect(3, 8, 18, 12, S);
+  g.rect(2, 6, 18, 12, R);
+  for (const [x, y] of [[2, 6], [19, 6], [2, 17], [19, 17]]) g.set(x, y, W);
+  g.set(3, 7, '#ff6060');
+  g.rect(4, 7, 4, 1, '#ff6060');
+  // The white play triangle.
+  g.art(9, 8, ['W....', 'WWW..', 'WWWW.', 'WWWWW', 'WWWWW', 'WWWW.', 'WWW..', 'W....'], { W });
+  return g;
+}
+
+/** Nature of the Sound: a plucked string between two pegs on blue, swinging up and down. */
+function natureOfTheSound() {
+  const g = grid(PW, PH);
+  g.rect(0, 0, PW, PH, B);
+  // Faint sound rings behind.
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+    const d = Math.hypot(x + 0.5 - 11, y + 0.5 - 12);
+    if (Math.abs(d - 10) < 0.5 || Math.abs(d - 7) < 0.5) g.set(x, y, '#0000c0');
+  }
+  // The string: a standing wave, drawn at both ends of its swing.
+  const at = (x, side) => 12 + Math.round(side * 5 * Math.sin((Math.PI * (x - 2)) / 17));
+  for (let x = 2; x <= 19; x++) g.set(x, at(x, -1), '#00ffff');
+  for (let x = 2; x <= 19; x++) g.set(x, at(x, 1), '#00ffff');
+  for (let x = 2; x <= 19; x++) g.set(x, 12, W);
+  // Pegs at the ends.
+  for (const x of [0, 20]) {
+    g.rect(x, 10, 2, 5, K);
+    g.rect(x, 10, 1, 4, S);
+  }
+  return g;
+}
+
 /** Tutorial: a big blue question mark. */
 function tutorial() {
   const g = grid();
@@ -471,6 +669,8 @@ save('make-music', makeMusic());
 save('my-work', myWork());
 save('work-music', workMusic());
 save('work-games', workGames());
+save('work-experience', workExperience());
+save('little-physics', littlePhysicsIcon());
 for (const [name, draw] of [
   ['tutorial', tutorial],
   ['house', house],
@@ -479,4 +679,14 @@ for (const [name, draw] of [
   ['hip-hop', hipHop],
 ]) {
   save(name, draw(), 'pages/daw/img');
+}
+for (const [name, draw] of [
+  ['little-planet-keeper', littlePlanetKeeper],
+  ['little-physics', littlePhysics],
+  ['little-needs', littleNeeds],
+  ['lost-in-a-cave', lostInACave],
+  ['ivan-codes', ivanCodes],
+  ['nature-of-the-sound', natureOfTheSound],
+]) {
+  save(name, draw(), 'pages/work/img');
 }
