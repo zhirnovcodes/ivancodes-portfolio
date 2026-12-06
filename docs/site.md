@@ -43,7 +43,7 @@ On mobile the title bar and X are bigger and the canvas can't be moved.
 |---|---|---|---|
 | Content | Icons, each opening another site page (`items` in `src/pages.ts`). White, black captions | HTML page stored in this repo, white background, opened with `?mobile=` | External app, see [plugins.md](plugins.md) |
 | Desktop: position | Centred, draggable | Draggable | Centred, draggable |
-| Desktop: size | Fixed: the icons' own size | Width and starting height in `src/pages.ts`. A `maximizable` page has a maximize button (or double-click the title bar) that fills the screen; the page then gets the whole width. The visitor drags the bottom edge to change the height, which only changes the scroll area. A `popup` page has a fixed size | The plugin's own size |
+| Desktop: size | Fixed: the icons' own size | Width and starting height in `src/pages.ts`. A `maximizable` page has a maximize button (or double-click the title bar) that fills the screen; the page then gets the whole width. The visitor drags the bottom edge (16 px deep, with a Win95 size grip in the corner) to change the height, which only changes the scroll area. A `popup` page has a fixed size | The plugin's own size |
 | Desktop: scroll | None | Vertical only | None |
 | Mobile | Shrinks to fit the phone; icons keep their size and re-flow | Fullscreen, vertical scroll. A `popup` page (Contact Me): a centred window of its fixed size, shrunk only if the phone is smaller | Fullscreen |
 
