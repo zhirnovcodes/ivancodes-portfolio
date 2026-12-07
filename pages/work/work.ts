@@ -1,4 +1,5 @@
-import { EXPERIENCE, TOPICS, projectId, type Block, type Inline, type Project, type Topic } from './projects.ts';
+import { wire } from '../wire.ts';
+import { EXPERIENCE, TOPICS, projectId, type Block, type Inline, type Link, type Project, type Topic } from './projects.ts';
 
 const IMG = import.meta.glob<string>('./img/*', { eager: true, query: '?url', import: 'default' });
 const img = (file: string): string => IMG[`./img/${file}`];
@@ -16,10 +17,14 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return e;
 }
 
-/** Every link leaves the site: a new tab. */
-function link(text: string, url: string): HTMLAnchorElement {
-  const a = el('a', undefined, text);
-  a.href = url;
+/** A link elsewhere opens in a new tab; one to a page of this site, in the site's own window (pages/wire.ts). */
+function link(l: Link): HTMLAnchorElement {
+  const a = el('a', undefined, l.text);
+  if ('page' in l) {
+    wire(a, { page: l.page });
+    return a;
+  }
+  a.href = l.url;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
   return a;
@@ -46,10 +51,19 @@ function block(b: Block): HTMLElement {
   switch (b.kind) {
     case 'button': {
       const p = el('p', 'action');
-      const a = link('', b.url);
+      const a = link({ ...b, text: '' });
       a.className = 'big-button';
       a.append(el('span', 'rainbow', b.text));
       p.append(a);
+      return p;
+    }
+    case 'soon': {
+      // Not a link: nothing to go to yet.
+      const p = el('p', 'action');
+      const s = el('span', 'big-button soon', b.text);
+      s.setAttribute('role', 'button');
+      s.setAttribute('aria-disabled', 'true');
+      p.append(s);
       return p;
     }
     case 'status':
@@ -60,7 +74,7 @@ function block(b: Block): HTMLElement {
       const p = el('p');
       p.append(
         ...b.parts.map((part: Inline) =>
-          typeof part === 'string' ? part : 'url' in part ? link(part.text, part.url) : el('span', part.tone, part.text),
+          typeof part === 'string' ? part : 'tone' in part ? el('span', part.tone, part.text) : link(part),
         ),
       );
       return p;
@@ -68,7 +82,7 @@ function block(b: Block): HTMLElement {
     case 'genres': {
       const ul = el('ul', 'genres');
       for (const g of b.items) {
-        const a = link('', g.url);
+        const a = link({ text: '', url: g.url });
         const face = el('span', 'genre-face');
         const i = el('img');
         i.src = GENRE_IMG[`../daw/img/${g.icon}.svg`];
@@ -103,7 +117,7 @@ function block(b: Block): HTMLElement {
       return box;
     }
     case 'images': {
-      const row = el('div', 'pictures');
+      const row = el('div', b.natural ? 'pictures natural' : 'pictures');
       for (const item of b.items) {
         const fig = el('figure', 'picture');
         const i = el('img');
@@ -119,7 +133,7 @@ function block(b: Block): HTMLElement {
       const p = el('p', 'links');
       b.items.forEach((item, n) => {
         if (n) p.append(' · ');
-        p.append(link(item.text, item.url));
+        p.append(link(item));
       });
       return p;
     }

@@ -193,7 +193,7 @@ test('Little Physics: a desktop icon that opens Game Development on Little Physi
   assert.equal(p.url, games.url);
   const project = TOPICS.games.flatMap((c) => c.projects).find((x) => projectId(x) === p.project);
   assert.equal(project?.name, 'Little Physics');
-  assert.ok(project.sections?.some((s) => s.blocks.some((b) => b.kind === 'links' && b.items[0].url.includes('assetstore.unity.com'))));
+  assert.ok(project.sections?.some((s) => s.blocks.some((b) => b.kind === 'links' && 'url' in b.items[0] && b.items[0].url.includes('assetstore.unity.com'))));
 });
 
 test("What I'm Working On: every game project shows something, with its pictures and videos in place", () => {
@@ -226,6 +226,27 @@ test("What I'm Working On: Music's DAW has Let's Make Music's genre buttons", ()
   const daw = TOPICS.music.flatMap((c) => c.projects).find((p) => p.name === 'DAW');
   const genres = daw?.sections?.flatMap((s) => s.blocks).find((b) => b.kind === 'genres');
   assert.deepEqual(genres?.kind === 'genres' && genres.items.map((g) => g.url), GENRES.map((g) => presetUrl(g.preset)));
+});
+
+test("What I'm Working On: every music project shows something; each VST tries out in IvanDAW and links to the DAW page", () => {
+  for (const cat of TOPICS.music) {
+    for (const p of cat.projects) {
+      assert.ok(p.sections?.length, `${p.name} has nothing to show`);
+      assert.ok(p.icon?.endsWith('.svg') && existsSync(new URL(`../pages/work/img/${p.icon}`, import.meta.url)), `${p.name}: run npm run icons`);
+    }
+  }
+  const vst = TOPICS.music.find((c) => c.name === 'VST')!.projects;
+  for (const p of vst) {
+    const blocks = p.sections![0].blocks;
+    assert.deepEqual(blocks.slice(0, 2).map((b) => b.kind), ['button', 'soon'], p.name);
+    const try_ = blocks[0];
+    assert.ok(try_.kind === 'button' && 'url' in try_ && try_.url.startsWith('https://ivancodes.dev/daw/?preset='), p.name);
+    const links = blocks.at(-1)!;
+    assert.ok(links.kind === 'links' && links.items.some((l) => 'page' in l && findPage(l.page)?.id === 'DAW'), p.name);
+  }
+  const player = TOPICS.music.flatMap((c) => c.projects).find((p) => p.name === 'V91 Player');
+  const listen = player?.sections?.[0].blocks[0];
+  assert.ok(listen?.kind === 'button' && 'page' in listen && findPage(listen.page)?.id === 'MyMusic');
 });
 
 test('Work Experience: a desktop icon, and a button with a picture for every game of the old projects page', () => {

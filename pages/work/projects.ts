@@ -5,10 +5,14 @@
  * heading, status, video, text, lists, pictures, links.
  */
 
+import { MUSIC } from '../about/links.ts';
 import { GENRES, LINKS as DAW_LINKS, presetUrl } from '../daw/links.ts';
 
+/** A link: `url` anywhere else, in a new tab; `page` a page of this site (`?page=<id>`), in the site's own window. */
+export type Link = { text: string; url: string } | { text: string; page: string };
+
 /** A paragraph: plain text, with links and coloured words in it (`tag`: dark yellow, `warn`: red). */
-export type Inline = string | { text: string; url: string } | { text: string; tone: 'tag' | 'warn' };
+export type Inline = string | Link | { text: string; tone: 'tag' | 'warn' };
 
 export type Block =
   | { kind: 'status'; text: string }
@@ -17,7 +21,9 @@ export type Block =
   /** Let's Make Music's genre buttons: `icon` is a file in pages/daw/img/, without .svg. */
   | { kind: 'genres'; items: readonly { label: string; icon: string; url: string }[] }
   /** A big raised Win95 button with rainbow text: a link that stands out, such as where to get the project. */
-  | { kind: 'button'; text: string; url: string }
+  | ({ kind: 'button' } & Link)
+  /** The same button greyed out: something not out yet, such as a plugin's VST version. */
+  | { kind: 'soon'; text: string }
   | { kind: 'text'; parts: readonly Inline[] }
   | { kind: 'list'; items: readonly string[] }
   /** A YouTube video, played in the page (youtube-nocookie.com). */
@@ -27,11 +33,12 @@ export type Block =
   | { kind: 'video'; src: string; title: string }
   /**
    * Pictures in pages/work/img/, side by side when there is room. `from: 'about'`: a file of About Me's
-   * (pages/about/img/), so the browser loads it once for both.
+   * (pages/about/img/), so the browser loads it once for both. `natural`: never stretched past their own size,
+   * centred (screenshots of plugins, sharp only at 1:1).
    */
-  | { kind: 'images'; items: readonly { file: string; alt: string; from?: 'about' }[] }
+  | { kind: 'images'; items: readonly { file: string; alt: string; from?: 'about' }[]; natural?: true }
   /** A row of links, separated by dots. */
-  | { kind: 'links'; items: readonly { text: string; url: string }[] };
+  | { kind: 'links'; items: readonly Link[] };
 
 export interface Section {
   title: string;
@@ -322,6 +329,255 @@ const VOLCA_METRONOME: Section = {
   ],
 };
 
+/** Let's Make Music's note on IvanDAW, word for word, with its colours (pages/daw/). */
+const DAW_NOTE: Block = {
+  kind: 'text',
+  parts: [
+    { text: 'Note', tone: 'tag' },
+    ': the current version runs best in a ',
+    { text: 'desktop browser', tone: 'warn' },
+    '. The mobile version is a bit laggy and has fewer features (we’re working on it).',
+  ],
+};
+
+/** The DAW popup of this site (pages/daw/), opened in the site's window. */
+const MORE_ABOUT_DAW: Link = { text: 'More about DAW', page: 'daw' };
+
+/**
+ * A VST plugin, always in this order: name, the big button to its IvanDAW preset, the greyed VST button, the DAW note,
+ * a one-paragraph summary, its picture, the full description, then GitHub (when it is open source) and the DAW page.
+ */
+function plugin(p: {
+  title: string;
+  preset: string;
+  summary: readonly Inline[];
+  picture: { file: string; alt: string };
+  description: readonly Block[];
+  github?: string;
+}): Section {
+  return {
+    title: p.title,
+    blocks: [
+      { kind: 'button', text: 'TRY IT OUT ON MY DAW!', url: presetUrl(p.preset) },
+      { kind: 'soon', text: 'VST version incoming' },
+      DAW_NOTE,
+      { kind: 'text', parts: p.summary },
+      { kind: 'images', items: [p.picture], natural: true },
+      ...p.description,
+      {
+        kind: 'links',
+        items: [...(p.github ? [{ text: 'GitHub', url: p.github }] : []), MORE_ABOUT_DAW],
+      },
+    ],
+  };
+}
+
+const text = (...parts: Inline[]): Block => ({ kind: 'text', parts });
+const list = (...items: string[]): Block => ({ kind: 'list', items });
+
+const BEATALITY = plugin({
+  title: 'Beatality',
+  preset: 'beatalityonly',
+  summary: [
+    'Beatality is a randomized slice sequencer for drum and percussion loops. It cuts your loops into beat-length ' +
+      'slices and keeps shuffling them, so the groove never repeats itself but never falls off the beat.',
+  ],
+  picture: { file: 'beatality.png', alt: 'Beatality: green panels for the loop, effects, samples, chaos and beat repeat' },
+  description: [
+    text(
+      'It splits your loops into equal beat-length slices and plays them back in a randomly generated sequence, so the ' +
+        'groove keeps changing but always stays on the beat. Set the loop length and the slice size, press Randomize ' +
+        'Sequence, and you have a new beat.',
+    ),
+    text('It can apply effects to each slice:'),
+    list(
+      'Seven effects: Delay, Reverb, Reverse, Filter, Flanger, Trance and Shift, each with its own strength and ' +
+        'chance to play, and a global amount over all of them.',
+      'Beat Repeat: repeats a slice in smaller and smaller pieces, on the loop parts you choose.',
+    ),
+    text(
+      'Load several loops at once and mix them: every sample has its own volume, pan, start and length, and can be ' +
+        'warped to the project’s tempo.',
+    ),
+    text(
+      'In ',
+      { text: 'Chaos', tone: 'tag' },
+      ' mode you can randomize the sequence and the effects using rules you set, such as when to roll (every note, ' +
+        'loop, slice or beat) and which groups to change. The result is an endlessly generating, versatile beat.',
+    ),
+    text(
+      'Try it alone, or ',
+      { text: 'with some other instruments', url: presetUrl('axolotl') },
+      ' in my custom DAW.',
+    ),
+  ],
+});
+
+const BRIMSTONE_BASS = plugin({
+  title: 'Brimstone Bass',
+  preset: 'brimstonebass',
+  summary: [
+    'Brimstone Bass is a bass generator: play MIDI notes and get a deep stereo bass. Its samples are taken from an ' +
+      'old Casio synth, and it looks like a little digital pet in an egg-shaped toy.',
+  ],
+  picture: { file: 'brimstone-bass.png', alt: 'Brimstone Bass: a red egg-shaped toy with orange knobs and a little devil on its screen' },
+  description: [
+    text(
+      'Two sample oscillators play the preloaded samples, each with its own envelope. The low end, below 120 Hz, stays ' +
+        'mono and dry, so the bass stays tight on any speaker; unison, effects and panning apply only to the highs.',
+    ),
+    text('Main features:'),
+    list(
+      'Two oscillators: sample players with preloaded samples, each with its own volume, pitch and detune.',
+      'An ADSR envelope for each oscillator.',
+      'A low-pass filter.',
+      'Reverb and delay.',
+      'Unison and detune, for a wide sound.',
+      'Three LFOs, to move the sound over time.',
+    ),
+    text('Axolotl Pad is its sister plugin: the same egg, made for pads.'),
+  ],
+});
+
+const AXOLOTL_PAD = plugin({
+  title: 'Axolotl Pad',
+  preset: 'axolotl',
+  summary: [
+    'Axolotl Pad is a pad generator: play MIDI notes, up to eight at once, and get a soft, wide stereo pad. Its ' +
+      'samples are taken from an old Casio synth, and it looks like a little digital pet in an egg-shaped toy.',
+  ],
+  picture: { file: 'axolotl-pad.png', alt: 'Axolotl Pad: a pink egg-shaped toy with pink knobs and an axolotl on its screen' },
+  description: [
+    text(
+      'Two looped sample oscillators play the preloaded samples. Each has its own amp envelope and unison, and its own ' +
+        'chain of delay, reverb and filter, in the order you choose. The LFOs can move any of 30 parameters, so the pad ' +
+        'keeps breathing while you hold a chord.',
+    ),
+    text('Main features:'),
+    list(
+      'Two oscillators: sample players with preloaded samples.',
+      'A morph filter.',
+      'Reverb and delay.',
+      'Detune and unison.',
+      'An envelope for each oscillator.',
+      'Three LFOs.',
+    ),
+    text('Brimstone Bass is its sister plugin: the same egg, made for bass.'),
+  ],
+});
+
+const BANANA_CHORDS = plugin({
+  title: 'Banana Chords',
+  preset: 'axolotl',
+  summary: [
+    'Banana Chords is a free, open-source pseudo-random chord sequence generator. It needs no input: pick a key and a ' +
+      'scale, and it plays a looping chord progression as MIDI notes, locked to your DAW’s beat.',
+  ],
+  picture: { file: 'banana-chords.png', alt: 'Banana Chords: sliders for loop, length, density and drift, a Shuffle button and a keyboard' },
+  description: [
+    { kind: 'headline', text: 'How the chords are made' },
+    text(
+      'Purely random chords sound like noise, so Banana Chords uses its own ',
+      {
+        text: 'chord generation algorithm',
+        url: 'https://github.com/zhirnovcodes/banana-chords/blob/master/docs/chords-generator.md',
+      },
+      '. First it lists every voicing that fits the settings: notes from the scale, inside the octave range, spaced as ' +
+        'the density allows. Then it picks the chords one by one, each among those allowed after the one before, ' +
+        'weighted by how the root moves, how many notes the two chords share and how smoothly each voice moves to the next.',
+    ),
+    text(
+      'There are no hard-coded major or minor rules, only scale steps and semitones, so it works with any of its 20 ' +
+        'scales: modes, pentatonics, harmonic minor and more exotic ones. The loop plays the same chords until you press ' +
+        'Shuffle, and going back to a setting you had brings its chords back. It all runs on the audio thread without ' +
+        'allocating memory.',
+    ),
+    { kind: 'headline', text: 'What’s on the panel' },
+    list(
+      'Note and Scale: the key and one of 20 scales.',
+      'Loop: the length of the progression, 1 to 32 beats.',
+      'Len: the shortest and longest chord, in beats.',
+      'Density: how close the notes of a chord sit, from wide open voicings to neighbouring scale notes.',
+      'Drift: moves chord changes off the grid, a little early or late, so the progression feels played by hand.',
+      'Notes: how many notes in each chord, 1 to 6.',
+      'The keyboard: the range of octaves the chords stay in.',
+      'Shuffle: a new progression.',
+    ),
+  ],
+  github: 'https://github.com/zhirnovcodes/banana-chords',
+});
+
+const CHOCO_ARPEGIO = plugin({
+  title: 'Choco Arpegio',
+  preset: 'brimstonebass',
+  summary: [
+    'Choco Arpegio is a free, open-source arpeggiator. Hold a note or a chord, and it plays a generated, looping ' +
+      'sequence of its notes, locked to your DAW’s beat.',
+  ],
+  picture: { file: 'choco-arpegio.png', alt: 'Choco Arpegio: a chocolate-brown panel with loop, length, swing and sustain sliders' },
+  description: [
+    text(
+      'Note lengths, swing, sustain and which note comes next all come from random sequences. Notes follow one of 15 ' +
+        'arpeggio patterns (up, down, converging, Alberti bass, a random walk and more), chosen at random, so the ' +
+        'result sounds like a part, not noise. It plays only the notes you hold, at their own pitch and velocity, and ' +
+        'a chord played a little late still lands on the beat.',
+    ),
+    { kind: 'headline', text: 'What’s on the panel' },
+    list(
+      'Loop: the length of the sequence, from a quarter of a beat to 32 beats.',
+      'Len: the shortest and longest note.',
+      'Swn (swing): pushes notes off the grid, by straight or triplet steps, so they stay musical.',
+      'Rng: how far notes may jump away from the pattern.',
+      'Sus: how long each note sounds; Legato makes every note fill its place.',
+      'Rtrg: starts the sequence again on each new chord.',
+      'Shuffle: rolls new sequences.',
+    ),
+    { kind: 'headline', text: 'Chaos' },
+    text(
+      { text: 'Chaos', tone: 'tag' },
+      ' randomizes the settings themselves: by the button, or on its own on every new chord, every few beats or every ' +
+        'few loops. You choose what it may change (note lengths, swing, sustain, Rng, even how often it rolls) and how ' +
+        'wild it gets. Leave it running and the arpeggio keeps turning into something new.',
+    ),
+  ],
+  github: 'https://github.com/zhirnovcodes/choko-arpegio',
+});
+
+/** Ivamp, the player of the My Music window (docs/plugins.md), with the V91 links of About Me (pages/about/links.ts). */
+const V91_PLAYER: Section = {
+  title: 'V91 Player (Ivamp)',
+  blocks: [
+    { kind: 'button', text: 'Listen to V91', page: 'MyMusic' },
+    text(
+      'Ivamp is the music player I made for my tracks as V91, an electronic music producer with a unique retro style. ' +
+        'It opens right here on the site, in the My Music window.',
+    ),
+    {
+      kind: 'images',
+      items: [{ file: 'v91-player.png', alt: 'Ivamp: a silver music player with a visualizer and a playlist of V91 tracks' }],
+      natural: true,
+    },
+    text(
+      'It looks like the desktop players I grew up with: play, pause, stop and skip buttons, a seek bar, a volume slider ' +
+        'and a line of news scrolling across the display.',
+    ),
+    text(
+      'In the middle, the music comes alive: the visuals are drawn by ',
+      { text: 'Butterchurn', url: 'https://github.com/jberg/butterchurn' },
+      ', a WebGL version of the classic MilkDrop visualizer. Step through its presets or let it pick a random one, and ' +
+        'open them full screen.',
+    ),
+    {
+      kind: 'links',
+      items: [
+        { text: 'Open the player', page: 'MyMusic' },
+        // YouTube, Bandcamp, SoundCloud, Spotify, Apple Music.
+        ...MUSIC.slice(0, 5).flatMap((m) => ('url' in m.target ? [{ text: m.label, url: m.target.url }] : [])),
+      ],
+    },
+  ],
+};
+
 /** The Let's Make Music page (pages/daw/), in the same order. Its "VST3 plugins" link led here, so it is plain text. */
 const DAW: Section = {
   title: 'Let’s Make Music!',
@@ -334,15 +590,7 @@ const DAW: Section = {
       parts: ['Select a genre you like, or start with an ', { text: 'empty project', url: DAW_LINKS.emptyProject.url }],
     },
     { kind: 'genres', items: GENRES.map((g) => ({ label: g.label, icon: g.icon, url: presetUrl(g.preset) })) },
-    {
-      kind: 'text',
-      parts: [
-        { text: 'Note', tone: 'tag' },
-        ': the current version runs best in a ',
-        { text: 'desktop browser', tone: 'warn' },
-        '. The mobile version is a bit laggy and has fewer features (we’re working on it).',
-      ],
-    },
+    DAW_NOTE,
   ],
 };
 
@@ -352,14 +600,21 @@ export const TOPICS: Record<Topic, readonly Category[]> = {
     {
       name: 'VST',
       projects: [
-        { name: 'Beatality' },
-        { name: 'Brimstone Bass' },
-        { name: 'Axolotl Pad' },
-        { name: 'Banana Chords' },
-        { name: 'Choco Arpegio' },
+        { name: 'Beatality', icon: 'beatality.svg', sections: [BEATALITY] },
+        { name: 'Brimstone Bass', icon: 'brimstone-bass.svg', sections: [BRIMSTONE_BASS] },
+        { name: 'Axolotl Pad', icon: 'axolotl-pad.svg', sections: [AXOLOTL_PAD] },
+        { name: 'Banana Chords', icon: 'banana-chords.svg', sections: [BANANA_CHORDS] },
+        { name: 'Choco Arpegio', icon: 'choco-arpegio.svg', sections: [CHOCO_ARPEGIO] },
       ],
     },
-    { name: 'Other', projects: [{ name: 'Music Hands', icon: 'music-hands.svg', sections: [MUSIC_HANDS] }, { name: 'Volca Metronome', icon: 'volca-metronome.svg', sections: [VOLCA_METRONOME] }] },
+    {
+      name: 'Other',
+      projects: [
+        { name: 'Music Hands', icon: 'music-hands.svg', sections: [MUSIC_HANDS] },
+        { name: 'Volca Metronome', icon: 'volca-metronome.svg', sections: [VOLCA_METRONOME] },
+        { name: 'V91 Player', icon: 'v91-player.svg', sections: [V91_PLAYER] },
+      ],
+    },
   ],
   games: [
     {

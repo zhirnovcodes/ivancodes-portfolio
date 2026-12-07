@@ -589,6 +589,210 @@ function volcaMetronome() {
   return g;
 }
 
+/** A pixel line from a to b in `c`. */
+function line(g, [x0, y0], [x1, y1], c) {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let i = 0; i <= n; i++) g.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c);
+}
+
+/** A raised panel: `face`, lit top left, shaded bottom right, with a black edge. */
+function panel(g, x, y, w, h, face, light, shade) {
+  g.rect(x, y, w, h, K);
+  g.rect(x + 1, y + 1, w - 2, h - 2, face);
+  g.rect(x + 1, y + 1, w - 2, 1, light);
+  g.rect(x + 1, y + 1, 1, h - 2, light);
+  g.rect(x + 1, y + h - 2, w - 2, 1, shade);
+  g.rect(x + w - 2, y + 2, 1, h - 3, shade);
+}
+
+/** Beatality: its green-on-metal panel. A screen full of the loop's waveform, and the effect faders below it. */
+function beatality() {
+  const g = grid(PW, PH);
+  const LIME = '#a0ff00';
+  const DG = '#004000';
+  panel(g, 0, 0, PW, PH, S, W, G);
+  // The samples screen: a lime waveform on dark green.
+  g.rect(2, 2, 18, 9, K);
+  g.rect(3, 3, 16, 7, DG);
+  const wave = [1, 3, 2, 3, 1, 2, 3, 2, 1, 3, 2, 1, 2, 3, 2, 1];
+  wave.forEach((h, i) => g.rect(3 + i, 6 - h, 1, h * 2 + 1, i % 2 ? '#60c000' : LIME));
+  // The effects: a green box of faders, their lime knobs at different heights.
+  g.rect(2, 12, 18, 10, K);
+  g.rect(3, 13, 16, 8, '#40a000');
+  [16, 19, 14, 18].forEach((y, i) => {
+    const x = 5 + i * 4;
+    g.rect(x, 14, 1, 6, K);
+    g.rect(x - 1, y, 3, 2, LIME);
+  });
+  return g;
+}
+
+/**
+ * The egg-shaped toy of Brimstone Bass and Axolotl Pad: a body with a dark rim, a row of FX buttons and the mix knob on
+ * top, a screen with the pet in the middle, knobs at the sides and the three LFO knobs below.
+ */
+function egg({ body, rim, light, button, screen, ground, pet, petColours }) {
+  const g = grid(PW, PH);
+  const inside = (x, y) => {
+    const dx = (x + 0.5 - 11) / 10.6;
+    const dy = y + 0.5 < 13 ? (y + 0.5 - 13) / 13 : (y + 0.5 - 13) / 11;
+    return (y + 0.5 < 13 ? dx * dx + dy * dy : dx ** 4 + dy ** 4) <= 1;
+  };
+  for (let y = 0; y < PH; y++) {
+    for (let x = 0; x < PW; x++) {
+      if (!inside(x, y)) continue;
+      const edge = !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1);
+      g.set(x, y, edge ? rim : body);
+    }
+  }
+  // A shine on the top left.
+  for (const [x, y] of [[6, 2], [5, 3], [4, 4], [3, 6]]) g.set(x, y, light);
+  // FX buttons and the mix knob.
+  for (const [x, y] of [[7, 2], [10, 1], [13, 2], [5, 5], [15, 4], [17, 6]]) {
+    g.rect(x, y, 2, 2, button);
+    g.set(x + 1, y + 1, rim);
+  }
+  g.rect(10, 5, 2, 2, light);
+  g.set(11, 6, G);
+  // The screen.
+  g.rect(5, 8, 12, 11, K);
+  g.rect(6, 9, 10, 9, screen);
+  g.rect(6, 16, 10, 2, ground);
+  g.art(7, 10, pet, petColours);
+  // Side knobs and the LFO knobs.
+  for (const y of [10, 13]) {
+    g.rect(2, y, 2, 2, rim);
+    g.rect(18, y, 2, 2, rim);
+  }
+  for (const x of [5, 10, 15]) g.rect(x, 20, 2, 2, rim);
+  return g;
+}
+
+/** Brimstone Bass: the red egg with orange buttons, a little red devil on its orange screen. */
+function brimstoneBass() {
+  return egg({
+    body: '#a00000',
+    rim: '#400000',
+    light: '#ff8040',
+    button: '#ff6000',
+    screen: '#ffa000',
+    ground: '#ff6000',
+    pet: [
+      'h......h',
+      'hrrrrrrh',
+      'rrkrrkrr',
+      '.rrrrrr.',
+      'w.rwwr.w',
+      'ww.rr.ww',
+    ],
+    petColours: { h: K, r: '#e00000', k: K, w: '#800000' },
+  });
+}
+
+/** Axolotl Pad: the pink egg with pink buttons, a pink axolotl with its gills out on the lilac screen. */
+function axolotlPad() {
+  return egg({
+    body: '#ffc0e0',
+    rim: '#c06090',
+    light: W,
+    button: '#ff60a0',
+    screen: '#e8c8f0',
+    ground: '#e0e0a0',
+    pet: [
+      'g.gggg.g',
+      '.pppppp.',
+      'gpkppkpg',
+      '.pppppp.',
+      '..pppp..',
+      '.p.pp.p.',
+    ],
+    petColours: { g: '#ff4080', p: '#ff90c0', k: K },
+  });
+}
+
+/** Banana Chords: its cream panel. Sliders on teal, a banana, the pink Shuffle button and the keyboard with red notes. */
+function bananaChords() {
+  const g = grid(PW, PH);
+  const CREAM = '#f0e0b0';
+  const Y = '#ffe000';
+  panel(g, 0, 0, PW, PH, CREAM, W, '#c0a070');
+  // Sliders.
+  g.rect(2, 2, 18, 9, K);
+  g.rect(3, 3, 16, 7, '#a0e0d0');
+  for (const [y, k] of [[4, 10], [6, 5], [8, 13]]) {
+    g.rect(4, y, 14, 1, K);
+    g.rect(k, y - 1, 2, 3, S);
+    g.set(k + 1, y + 1, G);
+  }
+  // A banana.
+  for (const [x, y, w] of [[2, 12, 1], [2, 13, 2], [3, 14, 3], [4, 15, 4], [6, 16, 3]]) g.rect(x, y, w, 1, Y);
+  for (const [x, y] of [[3, 12], [4, 13], [6, 14], [8, 15], [9, 16], [1, 11]]) g.set(x, y, '#806000');
+  // Shuffle.
+  g.rect(2, 18, 8, 4, K);
+  g.rect(3, 19, 6, 2, '#ff9090');
+  g.rect(3, 19, 6, 1, '#ffc0c0');
+  // The keyboard: white keys, black keys, red dots on the notes it plays.
+  g.rect(11, 12, 9, 10, K);
+  for (let k = 0; k < 4; k++) g.rect(12 + k * 2, 13, 1, 8, W);
+  for (const x of [13, 15, 17]) g.rect(x, 13, 1, 5, K);
+  for (const x of [12, 16]) g.set(x, 19, '#ff0000');
+  g.set(13, 16, '#ff0000');
+  return g;
+}
+
+/** Choco Arpegio: a chocolate-brown frame round a mint screen of sliders, and its two grey buttons below. */
+function chocoArpegio() {
+  const g = grid(PW, PH);
+  const CHOC = '#603010';
+  panel(g, 0, 0, PW, PH, CHOC, '#a05020', '#301000');
+  g.rect(2, 2, 18, 13, K);
+  g.rect(3, 3, 16, 11, '#80e0c0');
+  for (const [y, k] of [[4, 14], [7, 7], [10, 11]]) {
+    g.rect(4, y + 1, 14, 1, '#205040');
+    g.rect(k, y, 2, 3, S);
+    g.set(k + 1, y + 2, G);
+  }
+  // A bit of chocolate: a square of it in the corner of the screen.
+  g.rect(4, 12, 1, 1, K);
+  for (const x of [2, 12]) {
+    g.rect(x, 17, 8, 5, K);
+    g.rect(x + 1, 18, 6, 3, S);
+    g.rect(x + 1, 18, 6, 1, W);
+    g.rect(x + 1, 20, 6, 1, G);
+  }
+  return g;
+}
+
+/** V91 Player: Ivamp's silver body. The navy display with the time, the round transport buttons and the visuals. */
+function v91Player() {
+  const g = grid(PW, PH);
+  const NAVY = '#102850';
+  const CYAN = '#80d0ff';
+  panel(g, 0, 0, PW, PH, '#c0c8d0', W, '#708090');
+  // Display: the time, "0:00".
+  g.rect(2, 2, 18, 6, K);
+  g.rect(3, 3, 16, 4, NAVY);
+  g.art(5, 3, ['ccc...ccc.ccc', 'c.c.c.c.c.c.c', 'c.c...c.c.c.c', 'ccc.c.ccc.ccc'], { c: CYAN });
+  // Seek bar.
+  g.rect(2, 9, 18, 1, NAVY);
+  g.rect(3, 8, 2, 3, W);
+  // Transport: four round buttons.
+  for (let i = 0; i < 4; i++) {
+    g.disc(3.5 + i * 4.5, 13, 2, K);
+    g.disc(3.5 + i * 4.5, 13, 1.3, S);
+  }
+  g.set(7, 13, K);
+  g.rect(16, 12, 1, 2, K);
+  g.rect(12, 12, 1, 2, K);
+  // Visuals: swirls of colour on dark.
+  g.rect(2, 16, 18, 6, K);
+  g.rect(3, 17, 16, 4, '#003020');
+  const dots = [[4, 18, '#40ff80'], [6, 19, '#ffff40'], [8, 17, '#80c0ff'], [10, 19, '#40ff80'], [12, 18, '#ff80ff'],
+    [14, 20, '#ffff40'], [16, 17, '#40ff80'], [17, 19, '#80c0ff'], [5, 20, '#80c0ff'], [11, 17, '#ffff40']];
+  for (const [x, y, c] of dots) g.set(x, y, c);
+  return g;
+}
+
 /** Tutorial: a big blue question mark. */
 function tutorial() {
   const g = grid();
@@ -785,6 +989,12 @@ for (const [name, draw] of [
   ['daw', daw],
   ['music-hands', musicHands],
   ['volca-metronome', volcaMetronome],
+  ['beatality', beatality],
+  ['brimstone-bass', brimstoneBass],
+  ['axolotl-pad', axolotlPad],
+  ['banana-chords', bananaChords],
+  ['choco-arpegio', chocoArpegio],
+  ['v91-player', v91Player],
 ]) {
   save(name, draw(), 'pages/work/img');
 }

@@ -113,6 +113,10 @@ main { display: flex; gap: 8px; height: 100%; }
   #d00000, #d06000, #a08000, #008000, #0050e0, #6000d0, #b000a0, #d00000) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   animation: rainbow 3s linear infinite; }
 @keyframes rainbow { to { background-position: -200% 0; } }
+/* Greyed out like a disabled Win95 button: grey text with a white shadow, not pressable. Spaced off the button above. */
+.action + .action { margin-top: 8px; }
+.view .soon { color: var(--shadow); text-shadow: 1px 1px var(--light); cursor: default; user-select: none; }
+.view .soon:active { box-shadow: var(--raised), 2px 2px 4px rgb(0 0 0 / 25%); }
 @media (prefers-reduced-motion: reduce) { .rainbow { animation: none; } }
 /* DAW: Let's Make Music's blue headline, genre buttons and coloured note words (pages/daw/daw.css). */
 .headline { font-size: 20px; line-height: 19px; color: #0600ff; }
@@ -140,6 +144,9 @@ main { display: flex; gap: 8px; height: 100%; }
 .pictures { display: flex; flex-wrap: wrap; gap: 8px; }
 .picture { flex: 1 1 200px; min-width: 0; margin: 0; padding: 2px; background: var(--face); box-shadow: var(--pressed); }
 .picture img { display: block; width: 100%; height: auto; }
+.pictures.natural { justify-content: center; }
+.natural .picture { flex: none; max-width: calc(100% - 4px); }
+.natural .picture img { width: auto; max-width: 100%; }
 
 /* Mobile: the strip along the top scrolls sideways; each category's name stands on its side, reading upward. */
 .mobile main { flex-direction: column; gap: 12px; padding: 0 6px 6px; box-sizing: border-box; }
