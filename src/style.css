@@ -76,10 +76,12 @@ body { font: 14px/1.2 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000;
 .mobile .window.popup { inset: auto; display: block; }
 .mobile .window.popup .window-body { flex: none; }
 
-/* Folders (What I'm Working On): a white Explorer-style window of desktop icons with black captions, sized by them. */
-.folder .window-body { background: #fff; box-shadow: var(--pressed); }
-.folder-icons { display: inline-flex; flex-wrap: nowrap; justify-content: center; box-sizing: border-box; width: max-content;
-  min-width: 100%; padding: 24px 24px 20px; }
+/* Folders (What I'm Working On): a pink Explorer-style window of desktop icons with black captions, sized by them. */
+.folder .window-body { background: #eed9e2; box-shadow: var(--pressed); }
+/* Folder icons are 64x64 pictures: shown 1:1 so every pixel stays whole. */
+.folder-icons { --icon: 64px; display: inline-flex; flex-wrap: nowrap; justify-content: center; align-items: flex-start;
+  box-sizing: border-box; width: max-content; min-width: 100%; padding: 24px 24px 20px; }
+.folder .icon img { display: block; margin: 0 auto; }
 .folder .icon { color: #000; }
 .folder .icon:focus-visible span, .folder .icon:active span { color: #fff; }
 .mobile .folder-icons { min-width: 280px; padding: 20px 12px 16px; gap: 20px 16px; }
