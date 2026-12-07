@@ -234,69 +234,6 @@ function myWork() {
   return g;
 }
 
-/** Music projects: studio headphones with red ear cups. */
-function workMusic() {
-  const g = grid();
-  const R = '#ff0000';
-  const M = '#800000';
-  // Head band: a thick arc.
-  g.disc(16, 17, 14, K);
-  g.disc(16, 17, 12, G);
-  g.disc(16, 17, 11, K);
-  g.disc(16, 17, 9.5, null);
-  g.rect(0, 17, 32, 15, null);
-  g.rect(8, 4, 5, 1, S);
-  g.rect(6, 6, 2, 1, S);
-  // Ear cups, lit from the top left.
-  for (const x of [1, 22]) {
-    g.rect(x, 14, 9, 16, K);
-    g.rect(x + 1, 15, 7, 14, R);
-    g.rect(x + 1, 15, 7, 1, '#ff8080');
-    g.rect(x + 1, 15, 1, 14, '#ff8080');
-    g.rect(x + 7, 16, 1, 13, M);
-    g.rect(x + 2, 28, 6, 1, M);
-  }
-  // Pads on the inner side.
-  g.rect(10, 16, 2, 12, K);
-  g.rect(20, 16, 2, 12, K);
-  return g;
-}
-
-/** Game Development: a grey game pad with a cross, two coloured buttons and a pixel heart above it. */
-function workGames() {
-  const g = grid();
-  const R = '#ff0000';
-  // Body: a wide rounded bar with two grips.
-  g.rect(3, 12, 26, 12, K);
-  g.rect(2, 13, 28, 10, K);
-  g.disc(7, 22, 6, K);
-  g.disc(25, 22, 6, K);
-  g.rect(4, 13, 24, 10, S);
-  g.rect(3, 14, 26, 8, S);
-  g.disc(7, 22, 5, S);
-  g.disc(25, 22, 5, S);
-  g.rect(4, 13, 24, 1, W);
-  g.rect(3, 14, 1, 7, W);
-  for (const [x, y] of [[4, 25], [5, 26], [26, 26], [27, 25], [28, 24]]) g.set(x, y, G);
-  // Cross, on the left.
-  g.rect(6, 15, 3, 9, K);
-  g.rect(3, 18, 9, 3, K);
-  g.set(7, 16, G);
-  // Buttons, on the right.
-  g.disc(21.5, 19.5, 2.6, R);
-  g.disc(26, 16, 2.6, B);
-  g.set(20, 18, W);
-  g.set(25, 15, W);
-  // Start and select.
-  g.rect(13, 19, 2, 1, G);
-  g.rect(17, 19, 2, 1, G);
-  // A heart: the game's one life.
-  const heart = ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'];
-  heart.forEach((row, y) => [...row].forEach((c, x) => c === 'X' && g.set(13 + x, 3 + y, R)));
-  g.set(14, 4, W);
-  return g;
-}
-
 /** Work Experience: a brown briefcase with a handle, a strap across and a brass clasp, lit from the top left. */
 function workExperience() {
   const g = grid();
@@ -966,8 +903,6 @@ save('about-me', aboutMe());
 save('contact-me', contactMe());
 save('make-music', makeMusic());
 save('my-work', myWork());
-save('work-music', workMusic());
-save('work-games', workGames());
 save('work-experience', workExperience());
 save('little-physics', littlePhysicsIcon());
 for (const [name, draw] of [

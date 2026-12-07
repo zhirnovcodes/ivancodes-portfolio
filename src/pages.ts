@@ -102,8 +102,8 @@ export const PAGES: readonly Page[] = [
     title: "What I'm Working On",
     icon: '/icons/my-work.svg',
     items: [
-      { page: 'MyWorkMusic', label: 'Music', icon: '/icons/work-music.svg' },
-      { page: 'MyWorkGames', label: 'Game Development', icon: '/icons/work-games.svg' },
+      { page: 'MyWorkMusic', label: 'Music', icon: '/icons/work-music.png' },
+      { page: 'MyWorkGames', label: 'Game Development', icon: '/icons/work-games.png' },
     ],
     description:
       "What Ivan is working on now: VST3 plugins and a browser DAW for music, and games like Little Planet Keeper.",
@@ -112,7 +112,7 @@ export const PAGES: readonly Page[] = [
     id: 'MyWorkMusic',
     kind: 'web',
     title: "What I'm Working On (Music)",
-    icon: '/icons/work-music.svg',
+    icon: '/icons/work-music.png',
     url: '/pages/work/music/',
     width: 494,
     height: 554,
@@ -124,7 +124,7 @@ export const PAGES: readonly Page[] = [
     id: 'MyWorkGames',
     kind: 'web',
     title: "What I'm Working On (Game Development)",
-    icon: '/icons/work-games.svg',
+    icon: '/icons/work-games.png',
     url: '/pages/work/games/',
     width: 494,
     height: 554,
