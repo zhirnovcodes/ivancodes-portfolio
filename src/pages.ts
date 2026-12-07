@@ -70,7 +70,8 @@ export const PAGES: readonly Page[] = [
     title: 'My Music',
     icon: '/icons/my-music.svg',
     url: '/plugins/ivamp/',
-    description: 'Listen to V91 - electronic music producer with unique retro style.',
+    description:
+      'Listen to V91 - electronic music producer with unique retro style. Play it here in this online player with audio reactive visuals.',
   },
   {
     id: 'Contacts',

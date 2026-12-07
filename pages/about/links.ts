@@ -14,7 +14,7 @@ export interface IconLink {
 
 /** Single links, found by `data-link="<key>"` in index.html. */
 export const LINKS = {
-  portfolio: { page: 'portfolio' },
+  portfolio: { page: 'mywork' },
   cv: { page: 'workexperience' },
   workGames: { page: 'myworkgames' },
   workMusic: { page: 'myworkmusic' },
