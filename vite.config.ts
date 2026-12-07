@@ -35,6 +35,7 @@ export default defineConfig({
         workMusic: 'pages/work/music/index.html',
         workGames: 'pages/work/games/index.html',
         workExperience: 'pages/work/experience/index.html',
+        cv: 'pages/cv/index.html',
       },
     },
   },

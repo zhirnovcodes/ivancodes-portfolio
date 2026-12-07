@@ -1,4 +1,5 @@
-/* Contact Me. Sizes follow docs/Design/Contacts/ContactsMobile.svg: a fixed 324x550 popup on desktop and mobile. */
+/* Contact Me. Sizes follow docs/Design/Contacts/ContactsMobile.svg: a fixed 324x570 popup on desktop and mobile
+ * (the design's 550px, and a line for Telegram at the bottom). */
 @font-face {
   font-family: 'W95FA';
   src: url('/fonts/w95fa.woff2') format('woff2'), url('/fonts/w95fa.woff') format('woff');
@@ -23,7 +24,7 @@ a { color: var(--link); }
 a:focus-visible, button:focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 
-main { box-sizing: border-box; width: 324px; height: 550px; margin: 0 auto; padding: 9px 17px 14px; display: flex; flex-direction: column;
+main { box-sizing: border-box; width: 324px; height: 570px; margin: 0 auto; padding: 9px 17px 14px; display: flex; flex-direction: column;
   text-align: center; }
 .intro { padding: 0 12px; }
 .headline { margin-top: 20px; font-size: 20px; font-weight: normal; line-height: 22px; white-space: nowrap; }
@@ -56,6 +57,7 @@ form { display: flex; flex-direction: column; }
 .status { min-height: 15px; margin-top: 8px; font-size: 15px; }
 .status.error { color: #a00000; }
 .direct { margin-top: auto; font-size: 15px; white-space: nowrap; }
+.telegram { margin-top: 6px; font-size: 15px; white-space: nowrap; }
 .copy { cursor: copy; }
 
 /* Win95 scroll bar in the message box (the same as About Me's). */

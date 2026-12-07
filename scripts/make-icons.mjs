@@ -564,6 +564,60 @@ function beatality() {
   return g;
 }
 
+/** The desktop's Beatality: the button's panel at 32x32, its waveform screen on top and four effect faders below. */
+function beatalityIcon() {
+  const g = grid();
+  const LIME = '#a0ff00';
+  const DG = '#004000';
+  panel(g, 1, 2, 30, 28, S, W, G);
+  g.rect(4, 5, 24, 11, K);
+  g.rect(5, 6, 22, 9, DG);
+  const wave = [1, 3, 2, 4, 1, 2, 4, 3, 1, 3, 2, 1, 4, 3, 2, 1, 3, 4, 2, 1, 3, 2];
+  wave.forEach((h, i) => g.rect(5 + i, 10 - h, 1, h * 2 + 1, i % 2 ? '#60c000' : LIME));
+  g.rect(4, 18, 24, 9, K);
+  g.rect(5, 19, 22, 7, '#40a000');
+  [21, 23, 20, 22].forEach((y, i) => {
+    const x = 8 + i * 5;
+    g.rect(x, 20, 1, 5, K);
+    g.rect(x - 1, y, 3, 2, LIME);
+  });
+  return g;
+}
+
+/** CV: a white sheet with a folded corner, a navy name line, a small photo and grey lines of text. */
+function cv() {
+  const g = grid();
+  const N = '#000080';
+  // The sheet and its outline; the top right corner is folded down.
+  g.rect(5, 1, 18, 1, K);
+  g.rect(5, 1, 1, 30, K);
+  g.rect(5, 30, 23, 1, K);
+  g.rect(27, 7, 1, 24, K);
+  g.rect(6, 2, 17, 28, W);
+  g.rect(23, 7, 4, 23, W);
+  for (let i = 0; i < 6; i++) {
+    g.set(22 + i, 1 + i, K); // the fold's diagonal
+    g.rect(23, 2 + i, i, 1, i ? S : null); // the folded-down flap
+  }
+  g.rect(22, 2, 1, 6, K);
+  g.rect(22, 7, 6, 1, K);
+  // A shadow on the right and below.
+  g.rect(28, 8, 1, 23, G);
+  g.rect(6, 31, 23, 1, G);
+  // Name and title.
+  g.rect(8, 4, 12, 2, N);
+  g.rect(8, 7, 8, 1, G);
+  // A small photo and lines beside it.
+  g.rect(8, 10, 5, 6, '#008080');
+  g.rect(9, 11, 3, 2, '#ffcc99');
+  g.rect(9, 13, 3, 3, B);
+  for (const y of [10, 12, 14]) g.rect(15, y, 10, 1, G);
+  // A heading and text below.
+  g.rect(8, 18, 9, 1, N);
+  for (const [y, w] of [[20, 17], [22, 15], [24, 17], [26, 12], [28, 16]]) g.rect(8, y, w, 1, G);
+  return g;
+}
+
 /**
  * The egg-shaped toy of Brimstone Bass and Axolotl Pad: a body with a dark rim, a row of FX buttons and the mix knob on
  * top, a screen with the pet in the middle, knobs at the sides and the three LFO knobs below.
@@ -905,6 +959,8 @@ save('make-music', makeMusic());
 save('my-work', myWork());
 save('work-experience', workExperience());
 save('little-physics', littlePhysicsIcon());
+save('beatality', beatalityIcon());
+save('cv', cv());
 for (const [name, draw] of [
   ['tutorial', tutorial],
   ['house', house],

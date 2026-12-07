@@ -42,8 +42,8 @@ export interface WebPage extends BasePage {
   height: number;
   popup?: boolean;
   /**
-   * Desktop: a maximize button fills the screen with the window, and the page stretches to its width.
-   * The page must lay itself out for any width from `width` up.
+   * Desktop: a maximize button fills the screen with the window, and the page stretches to its width. The visitor can
+   * also drag the left and right edges to widen the window. The page must lay itself out for any width from `width` up.
    */
   maximizable?: boolean;
   /** Opens the page on one of its items (`?project=`), for pages that have several: see pages/work/projects.ts. */
@@ -80,7 +80,7 @@ export const PAGES: readonly Page[] = [
     icon: '/icons/contact-me.svg',
     url: '/pages/contacts/',
     width: 324,
-    height: 550,
+    height: 570,
     popup: true,
     description:
       "Ivan - Tech Lead with 10 years in Professional Software Development. Contact Me and let's do something crazy together!",
@@ -149,6 +149,20 @@ export const PAGES: readonly Page[] = [
       'Little Physics: a Unity ECS physics package for large-scale simulations of up to 1,000,000 entities. On the Unity Asset Store.',
   },
   {
+    // The Music page, opened on Beatality, like LittlePhysics above.
+    id: 'Beatality',
+    kind: 'web',
+    title: 'Beatality',
+    icon: '/icons/beatality.svg',
+    url: '/pages/work/music/',
+    project: 'beatality',
+    width: 494,
+    height: 554,
+    maximizable: true,
+    description:
+      'Beatality: a randomized slice sequencer for drum loops by Ivan. Try the VST3 plugin right in the browser, in IvanDAW.',
+  },
+  {
     // The same layout as What I'm Working On (pages/work/), with one list of projects instead of categories.
     id: 'WorkExperience',
     kind: 'web',
@@ -161,10 +175,33 @@ export const PAGES: readonly Page[] = [
     description:
       'Games Ivan worked on: Cut the Rope Daily, Om Nom: Run, Evo Pop, Zynga Poker, Wheel of Fortune, World Poker Club and more.',
   },
+  {
+    // The CV as pictures of its pages (scripts/make-cv.py), with Download PDF and About Me buttons below it.
+    id: 'CV',
+    kind: 'web',
+    title: 'CV',
+    icon: '/icons/cv.svg',
+    url: '/pages/cv/',
+    width: 640,
+    height: 600,
+    maximizable: true,
+    description:
+      'CV of Ivan Zhirnov, Software Engineer: Unity and C# game development, ECS physics, payments and backend. Download as PDF.',
+  },
 ];
 
 /** Pages with an icon on the desktop, in order. */
-export const DESKTOP: readonly string[] = ['AboutMe', 'MyMusic', 'Contacts', 'DAW', 'MyWork', 'WorkExperience', 'LittlePhysics'];
+export const DESKTOP: readonly string[] = [
+  'AboutMe',
+  'MyWork',
+  'DAW',
+  'Beatality',
+  'LittlePhysics',
+  'WorkExperience',
+  'CV',
+  'MyMusic',
+  'Contacts',
+];
 
 export function findPage(id: string | null | undefined): Page | undefined {
   const wanted = id?.trim().toLowerCase();

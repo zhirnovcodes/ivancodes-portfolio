@@ -584,7 +584,12 @@ const DAW: Section = {
   blocks: [
     { kind: 'text', parts: ['Lately, my hyperfixation has been making VST3 plugins for electronic music production.'] },
     { kind: 'headline', text: 'You can see how they work right here in my custom DAW!' },
-    { kind: 'images', items: [{ file: 'daw.gif', from: 'about', alt: 'IvanDAW: synth windows on a teal desktop' }] },
+    // Natural: a maximized or widened window would stretch the small GIF and blur its pixels.
+    {
+      kind: 'images',
+      items: [{ file: 'daw.gif', from: 'about', alt: 'IvanDAW: synth windows on a teal desktop' }],
+      natural: true,
+    },
     {
       kind: 'text',
       parts: ['Select a genre you like, or start with an ', { text: 'empty project', url: DAW_LINKS.emptyProject.url }],

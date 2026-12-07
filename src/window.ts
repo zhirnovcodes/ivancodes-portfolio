@@ -1,4 +1,4 @@
-import { centre, clamp, fitResizable, fitScale, type Pt, type Size } from './geometry.ts';
+import { centre, clamp, fitResizable, fitScale, fitWidth, type Pt, type Size } from './geometry.ts';
 
 export interface Win {
   readonly root: HTMLElement;
@@ -13,6 +13,11 @@ export interface Win {
 export interface WinOptions {
   /** Desktop: the visitor can drag the bottom edge to change the height. The content scrolls inside. */
   resizable?: boolean;
+  /**
+   * Desktop, with `resizable`: the visitor can also drag the left and right edges (or the bottom right corner) to widen
+   * the window, never below the content's width.
+   */
+  resizableWidth?: boolean;
   /** Mobile: a centred window of the content's size (scaled down if the phone is smaller), not fullscreen. */
   popup?: boolean;
   /**
@@ -42,6 +47,7 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
   const abort = new AbortController();
   const { signal } = abort;
   const resizable = !!opts.resizable && !mobile;
+  const resizableWidth = resizable && !!opts.resizableWidth;
   const maximizable = !!opts.maximizable && !mobile;
   /** Sized from its content and placed by `layout`; only mobile fullscreen windows are left to the CSS. */
   const sized = !mobile || !!opts.popup;
@@ -84,6 +90,8 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
   let content: Size | undefined;
   /** The height the visitor chose by dragging the bottom edge, in screen px. */
   let wantedH: number | undefined;
+  /** And the width, by dragging a side edge. */
+  let wantedW: number | undefined;
   let pos: Pt = { x: 0, y: 0 };
   let dragged = false;
 
@@ -141,11 +149,12 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
       k = fitScale(content, chrome, screenSize());
       h = Math.round(content.h * k);
     }
-    const w = Math.round(content.w * k);
+    const screen = screenSize();
+    const w = wantedW === undefined ? Math.round(content.w * k) : fitWidth(content, k, chrome, screen, wantedW);
     body.style.width = `${w}px`;
     body.style.height = `${h}px`;
     win.onScale(k, { w, h });
-    place(dragged ? clamp(pos, winSize(), screenSize()) : centre(winSize(), screenSize()));
+    place(dragged ? clamp(pos, winSize(), screen) : centre(winSize(), screen));
   }
 
   /** Pointer drags on `handle`: `start` gets the pointer, `move` each new one. */
@@ -205,7 +214,7 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
   if (resizable) {
     root.classList.add('resizable');
     const edge = document.createElement('div');
-    edge.className = 'resize-edge';
+    edge.className = 'resize-edge resize-bottom';
     edge.setAttribute('aria-hidden', 'true');
     root.append(edge);
     let from = { y: 0, h: 0 };
@@ -222,6 +231,36 @@ export function createWindow(title: string, mobile: boolean, onClose: () => void
         layout();
       },
     );
+  }
+
+  if (resizableWidth) {
+    /** A drag handle on the frame: `side` -1 is the left edge, which moves the window's left side; 1 the right. */
+    const handle = (className: string, side: -1 | 1, alsoHeight: boolean) => {
+      const el = document.createElement('div');
+      el.className = `resize-edge ${className}`;
+      el.setAttribute('aria-hidden', 'true');
+      root.append(el);
+      let from = { x: 0, y: 0, w: 0, h: 0, right: 0 };
+      drag(
+        el,
+        (e) => {
+          if (maximized) return false;
+          from = { x: e.clientX, y: e.clientY, w: body.offsetWidth, h: body.offsetHeight, right: pos.x + root.offsetWidth };
+          dragged = true;
+          return true;
+        },
+        (e) => {
+          wantedW = from.w + side * (e.clientX - from.x);
+          if (alsoHeight) wantedH = from.h + e.clientY - from.y;
+          layout();
+          // Dragging the left edge keeps the right side where it was.
+          if (side < 0) place(clamp({ x: from.right - root.offsetWidth, y: pos.y }, winSize(), screenSize()));
+        },
+      );
+    };
+    handle('resize-left', -1, false);
+    handle('resize-right', 1, false);
+    handle('resize-corner', 1, true);
   }
   return win;
 }

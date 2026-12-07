@@ -1,0 +1,58 @@
+/*
+ * CV: the CV's pages, and a Win95 toolbar below them (Download PDF, About Me); each a picture on the grey face in a sunken frame.
+ * As wide as its window: maximized or widened, the pages grow up to a readable width, centred.
+ */
+@font-face {
+  font-family: 'W95FA';
+  src: url('/fonts/w95fa.woff2') format('woff2'), url('/fonts/w95fa.woff') format('woff');
+  font-display: block;
+}
+:root {
+  --face: #c0c0c0;
+  --light: #ffffff;
+  --hilite: #dfdfdf;
+  --shadow: #808080;
+  --dark: #000000;
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hilite);
+  --pressed: inset -1px -1px var(--light), inset 1px 1px var(--dark), inset -2px -2px var(--hilite), inset 2px 2px var(--shadow);
+}
+
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--face); }
+body { font: 16px/15px 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000; -webkit-font-smoothing: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+
+main { display: flex; flex-direction: column; height: 100%; }
+
+.toolbar { flex: none; display: flex; justify-content: center; gap: 8px; padding: 8px 0 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-width: 140px; height: 32px; padding: 0 16px;
+  box-sizing: border-box; background: var(--face); box-shadow: var(--raised), 2px 2px 4px rgb(0 0 0 / 25%); color: #000;
+  font-size: 18px; text-decoration: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.btn:active { box-shadow: var(--pressed); padding-top: 2px; padding-left: 18px; }
+.btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+/* Small 16x16 pixel icons before the captions: an arrow into a tray, and Win95's round help mark. */
+.btn::before { content: ''; flex: none; width: 16px; height: 16px; margin-right: 8px; }
+.download::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath fill='%23008000' d='M6 1h4v6h3v1h-1v1h-1v1h-1v1h-1v1H7v-1H6v-1H5V9H4V8H3V7h3z'/%3E%3Cpath d='M1 10h1v4h12v-4h1v5H1z'/%3E%3C/svg%3E"); }
+.about::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Ccircle cx='8' cy='8' r='7.5' fill='%23000080'/%3E%3Cpath fill='%23fff' d='M6 3h4v1H6zM5 4h2v1H5zM9 4h2v2H9zM8 6h2v1H8zM7 7h2v2H7zM7 10h2v2H7z'/%3E%3C/svg%3E"); }
+
+/* The pages: a Win95 scroll bar, like What I'm Working On's view. */
+.view { flex: 1; min-height: 0; overflow: hidden scroll; background: var(--shadow); box-shadow: var(--pressed); padding: 8px; }
+.view::-webkit-scrollbar { width: 19px; }
+.view::-webkit-scrollbar-track { background: var(--hilite); }
+.view::-webkit-scrollbar-thumb { background: var(--face); box-shadow: var(--raised); }
+.view::-webkit-scrollbar-button:single-button { display: block; height: 17px; background: var(--face) no-repeat center;
+  box-shadow: var(--raised); }
+.view::-webkit-scrollbar-button:single-button:active { box-shadow: var(--pressed); }
+.view::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1h1v1h1v1h1v1H0V3h1V2h1V1h1z'/%3E%3C/svg%3E"); }
+.view::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H6v1H5v1H4v1H3V3H2V2H1V1H0z'/%3E%3C/svg%3E"); }
+
+.sheet { position: relative; max-width: 900px; margin: 0 auto; background: #fff; box-shadow: 2px 2px 0 var(--dark); }
+.sheet + .sheet { margin-top: 8px; }
+.sheet img { display: block; width: 100%; height: auto; }
+.hotspot { position: absolute; }
+.hotspot:focus-visible { outline: 1px dotted #000; }
+
+.mobile main { padding: 6px; box-sizing: border-box; }
+.mobile .btn { min-width: 0; flex: 1; font-size: 16px; }
+.mobile .view { padding: 4px; }

@@ -12,6 +12,8 @@ export function openWebPage(page: WebPage, mobile: boolean, onClose: () => void,
     resizable: !page.popup,
     popup: page.popup,
     maximizable: page.maximizable,
+    // A page that lays itself out for any width when maximized can be widened by hand too.
+    resizableWidth: page.maximizable,
   });
   const frame = document.createElement('iframe');
   frame.title = page.title;

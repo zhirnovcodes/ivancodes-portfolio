@@ -27,6 +27,16 @@ export function fitResizable(content: Size, chrome: Size, screen: Size, wantedH:
   return { k, h: Math.round(Math.min(Math.max(wantedH, min), max)) };
 }
 
+/**
+ * A window whose width the visitor also sets: the body's width on screen, never below the content's own width at
+ * scale `k` and never wider than fits.
+ */
+export function fitWidth(content: Size, k: number, chrome: Size, screen: Size, wantedW: number, margin = 8): number {
+  const min = Math.round(content.w * k);
+  const max = Math.max(screen.w - chrome.w - margin * 2, min);
+  return Math.round(Math.min(Math.max(wantedW, min), max));
+}
+
 export const centre =(win: Size, screen: Size): Pt =>
   clamp({ x: (screen.w - win.w) / 2, y: (screen.h - win.h) / 2 }, win, screen);
 

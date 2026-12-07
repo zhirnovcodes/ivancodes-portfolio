@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { startRotation, stepRotation } from '../pages/about/rotate.ts';
-import { centre, clamp, fitResizable, fitScale } from '../src/geometry.ts';
+import { centre, clamp, fitResizable, fitScale, fitWidth } from '../src/geometry.ts';
 import { existsSync } from 'node:fs';
 import { HOME_META, ORIGIN, metaTags, pageMeta } from '../src/meta.ts';
 import { DESKTOP, PAGES, findPage } from '../src/pages.ts';
@@ -11,6 +11,7 @@ import { CONTACT_EMAIL, MAX_MESSAGE, readContact } from '../src/contact.ts';
 import { buildEmail, handleContact, type ContactEnv } from '../worker/contact.ts';
 import { GENRES, presetUrl } from '../pages/daw/links.ts';
 import { EXPERIENCE, TOPICS, projectId } from '../pages/work/projects.ts';
+import { PAGES as CV_PAGES, PDF } from '../pages/cv/pages.ts';
 
 test('mobile: the parameter wins, else detection', () => {
   assert.equal(readMobile('?mobile=true', () => false), true);
@@ -60,6 +61,17 @@ test('resizable windows fit their width, and keep the height the visitor wants w
   assert.equal(fitResizable({ w: 603, h: 420 }, chrome, { w: 1920, h: 600 }, 900).h, 600 - 47 - 16);
   assert.equal(fitResizable({ w: 603, h: 420 }, chrome, { w: 1920, h: 1080 }, 10).h, 120);
   assert.ok(fitResizable({ w: 603, h: 420 }, chrome, { w: 500, h: 1080 }, 420).k < 1);
+});
+
+test('widened windows keep at least their content width and fit the screen', () => {
+  const chrome = { w: 16, h: 55 };
+  const content = { w: 494, h: 554 };
+  assert.equal(fitWidth(content, 1, chrome, { w: 1920, h: 1080 }, 800), 800);
+  assert.equal(fitWidth(content, 1, chrome, { w: 1920, h: 1080 }, 100), 494);
+  assert.equal(fitWidth(content, 1, chrome, { w: 1000, h: 1080 }, 5000), 1000 - 16 - 16);
+  // A screen narrower than the page: the page is scaled down and can't be widened.
+  const k = fitResizable(content, chrome, { w: 400, h: 800 }, 554).k;
+  assert.equal(fitWidth(content, k, chrome, { w: 400, h: 800 }, 900), Math.round(494 * k));
 });
 
 test('game boxes change one at a time to a random game, never one twice at once', () => {
@@ -263,4 +275,31 @@ test('Work Experience: a desktop icon, and a button with a picture for every gam
   }
   assert.equal(new Set(EXPERIENCE.map(projectId)).size, EXPERIENCE.length);
   assert.equal(projectId(EXPERIENCE[2]), 'om-nom-run');
+});
+
+test('desktop icons in their order', () => {
+  assert.deepEqual(DESKTOP, ['AboutMe', 'MyWork', 'DAW', 'Beatality', 'LittlePhysics', 'WorkExperience', 'CV', 'MyMusic', 'Contacts']);
+  for (const id of DESKTOP) assert.ok(existsSync(new URL(`../public${findPage(id)!.icon}`, import.meta.url)), `${id}: run npm run icons`);
+});
+
+test('Beatality: a desktop icon that opens Music on Beatality', () => {
+  const p = findPage('beatality');
+  const music = findPage('myworkmusic');
+  assert.ok(p?.kind === 'web' && music?.kind === 'web');
+  assert.equal(p.url, music.url);
+  // The build gives the shared HTML file Music's own link-preview tags, so Music must come first.
+  assert.ok(PAGES.indexOf(music) < PAGES.indexOf(p));
+  const project = TOPICS.music.flatMap((c) => c.projects).find((x) => projectId(x) === p.project);
+  assert.equal(project?.name, 'Beatality');
+});
+
+test('CV: a widenable web page with the PDF to download and every page drawn', () => {
+  const p = findPage('cv');
+  assert.ok(p?.kind === 'web' && p.maximizable);
+  assert.ok(existsSync(new URL(`../public${PDF}`, import.meta.url)));
+  assert.ok(CV_PAGES.length > 0);
+  for (const page of CV_PAGES) {
+    assert.ok(existsSync(new URL(`../pages/cv/img/${page.file}`, import.meta.url)), 'run scripts/make-cv.py');
+    for (const l of page.links) assert.ok(l.url.startsWith('http') && l.x >= 0 && l.x + l.w <= 1 && l.y + l.h <= 1, l.url);
+  }
 });

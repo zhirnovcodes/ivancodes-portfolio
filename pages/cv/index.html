@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- head-meta: title, canonical and link-preview tags from src/meta.ts (vite.config.ts) -->
+    <link rel="stylesheet" href="./cv.css" />
+    <script>
+      // Before the first paint, so the right layout shows at once. The site always passes ?mobile=.
+      document.documentElement.classList.toggle('mobile', new URLSearchParams(location.search).get('mobile') === 'true');
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1 class="sr-only">Ivan Zhirnov: CV</h1>
+      <div class="view"></div>
+      <nav class="toolbar">
+        <a class="btn download" download="Ivan Zhirnov - CV.pdf">Download PDF</a>
+        <a class="btn about">About Me</a>
+      </nav>
+    </main>
+    <script type="module" src="./cv.ts"></script>
+  </body>
+</html>
