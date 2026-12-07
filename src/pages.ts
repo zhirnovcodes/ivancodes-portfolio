@@ -48,6 +48,8 @@ export interface WebPage extends BasePage {
   maximizable?: boolean;
   /** Opens the page on one of its items (`?project=`), for pages that have several: see pages/work/projects.ts. */
   project?: string;
+  /** With `project`: shows only that project, without the strip of project buttons (`?solo=true`). */
+  solo?: boolean;
 }
 
 export type Page = PluginPage | WebPage | FolderPage;
@@ -156,6 +158,7 @@ export const PAGES: readonly Page[] = [
     icon: '/icons/beatality.svg',
     url: '/pages/work/music/',
     project: 'beatality',
+    solo: true,
     width: 494,
     height: 554,
     maximizable: true,

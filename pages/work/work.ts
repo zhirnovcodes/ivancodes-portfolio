@@ -205,6 +205,9 @@ if (topic === 'experience') {
 }
 
 // Start with the project ?project= names (src/pages.ts, `project`), else the first that has something to show.
-const wanted = new URLSearchParams(location.search).get('project');
+const params = new URLSearchParams(location.search);
+const wanted = params.get('project');
 const start = buttons.find((b) => projectId(b.project) === wanted) ?? buttons[0];
 if (start) select(start.project);
+// ?solo=true (src/pages.ts, `solo`): only the project, without the strip of buttons.
+if (start && params.get('solo') === 'true') strip.remove();
