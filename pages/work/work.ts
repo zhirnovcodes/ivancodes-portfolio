@@ -2,6 +2,8 @@ import { EXPERIENCE, TOPICS, projectId, type Block, type Inline, type Project, t
 
 const IMG = import.meta.glob<string>('./img/*', { eager: true, query: '?url', import: 'default' });
 const img = (file: string): string => IMG[`./img/${file}`];
+const ABOUT_IMG = import.meta.glob<string>('../about/img/*.gif', { eager: true, query: '?url', import: 'default' });
+const GENRE_IMG = import.meta.glob<string>('../daw/img/*.svg', { eager: true, query: '?url', import: 'default' });
 
 const main = document.querySelector<HTMLElement>('main')!;
 const strip = main.querySelector<HTMLElement>('.projects')!;
@@ -52,10 +54,33 @@ function block(b: Block): HTMLElement {
     }
     case 'status':
       return el('p', 'status', b.text);
+    case 'headline':
+      return el('p', 'headline', b.text);
     case 'text': {
       const p = el('p');
-      p.append(...b.parts.map((part: Inline) => (typeof part === 'string' ? part : link(part.text, part.url))));
+      p.append(
+        ...b.parts.map((part: Inline) =>
+          typeof part === 'string' ? part : 'url' in part ? link(part.text, part.url) : el('span', part.tone, part.text),
+        ),
+      );
       return p;
+    }
+    case 'genres': {
+      const ul = el('ul', 'genres');
+      for (const g of b.items) {
+        const a = link('', g.url);
+        const face = el('span', 'genre-face');
+        const i = el('img');
+        i.src = GENRE_IMG[`../daw/img/${g.icon}.svg`];
+        i.alt = '';
+        i.width = i.height = 32;
+        face.append(i);
+        a.append(face, el('span', 'genre-label', g.label));
+        const li = el('li');
+        li.append(a);
+        ul.append(li);
+      }
+      return ul;
     }
     case 'list': {
       const ul = el('ul', 'list');
@@ -82,7 +107,7 @@ function block(b: Block): HTMLElement {
       for (const item of b.items) {
         const fig = el('figure', 'picture');
         const i = el('img');
-        i.src = img(item.file);
+        i.src = item.from === 'about' ? ABOUT_IMG[`../about/img/${item.file}`] : img(item.file);
         i.alt = item.alt;
         i.loading = 'lazy';
         fig.append(i);

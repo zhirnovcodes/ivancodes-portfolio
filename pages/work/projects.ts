@@ -1,15 +1,21 @@
 /**
  * What I'm Working On and Work Experience: the project buttons of each page, by category (Work Experience has none), in
  * this order (docs/Design/My Projects), and what each shows in the white view. The text comes from the old portfolio
- * (zhirnovcodes.github.io/IvanCodesPortfolio: working-on.html, freelance.html, projects.html), in the same order:
+ * (zhirnovcodes.github.io/IvanCodesPortfolio: working-on.html, freelance.html, projects.html, projects-non-game.html), in the same order:
  * heading, status, video, text, lists, pictures, links.
  */
 
-/** A paragraph: plain text, with links in it. */
-export type Inline = string | { text: string; url: string };
+import { GENRES, LINKS as DAW_LINKS, presetUrl } from '../daw/links.ts';
+
+/** A paragraph: plain text, with links and coloured words in it (`tag`: dark yellow, `warn`: red). */
+export type Inline = string | { text: string; url: string } | { text: string; tone: 'tag' | 'warn' };
 
 export type Block =
   | { kind: 'status'; text: string }
+  /** A blue line in bigger type. */
+  | { kind: 'headline'; text: string }
+  /** Let's Make Music's genre buttons: `icon` is a file in pages/daw/img/, without .svg. */
+  | { kind: 'genres'; items: readonly { label: string; icon: string; url: string }[] }
   /** A big raised Win95 button with rainbow text: a link that stands out, such as where to get the project. */
   | { kind: 'button'; text: string; url: string }
   | { kind: 'text'; parts: readonly Inline[] }
@@ -19,8 +25,11 @@ export type Block =
   | { kind: 'vimeo'; id: string; title: string }
   /** A video file. */
   | { kind: 'video'; src: string; title: string }
-  /** Pictures in pages/work/img/, side by side when there is room. */
-  | { kind: 'images'; items: readonly { file: string; alt: string }[] }
+  /**
+   * Pictures in pages/work/img/, side by side when there is room. `from: 'about'`: a file of About Me's
+   * (pages/about/img/), so the browser loads it once for both.
+   */
+  | { kind: 'images'; items: readonly { file: string; alt: string; from?: 'about' }[] }
   /** A row of links, separated by dots. */
   | { kind: 'links'; items: readonly { text: string; url: string }[] };
 
@@ -176,6 +185,7 @@ const LITTLE_ACTIONS: Section = {
 const LOST_IN_A_CAVE: Section = {
   title: 'Lost In A Cave',
   blocks: [
+    { kind: 'button', text: 'Play on itch.io', url: `${ITCH}lost-in-a-cave` },
     { kind: 'video', src: `${OLD_VIDEOS}freelance/Lost%20in%20a%20cave.mp4`, title: 'Lost In A Cave' },
     {
       kind: 'list',
@@ -203,9 +213,12 @@ const LOST_IN_A_CAVE: Section = {
   ],
 };
 
+const IVAN_CODES_YOUTUBE = 'https://www.youtube.com/@IvanCodesSoCanYou';
+
 const IVAN_CODES: Section = {
   title: 'YouTube Channel Ivan Codes',
   blocks: [
+    { kind: 'button', text: 'Watch on YouTube', url: IVAN_CODES_YOUTUBE },
     { kind: 'youtube', id: 'E2M__WlXrI0', title: 'YouTube Channel Ivan Codes' },
     {
       kind: 'list',
@@ -215,13 +228,14 @@ const IVAN_CODES: Section = {
         'Runs prompts in Cursor.',
       ],
     },
-    { kind: 'links', items: [{ text: 'YouTube', url: 'https://www.youtube.com/@IvanCodesSoCanYou' }] },
+    { kind: 'links', items: [{ text: 'YouTube', url: IVAN_CODES_YOUTUBE }] },
   ],
 };
 
 const NATURE_OF_THE_SOUND: Section = {
   title: 'Lecture for Nature of the Sound',
   blocks: [
+    { kind: 'youtube', id: 'v6_DvcnXB1U', title: 'Nature of the Sound' },
     { kind: 'vimeo', id: '1018874379', title: 'Lecture for Nature of the Sound' },
     {
       kind: 'list',
@@ -236,9 +250,105 @@ const NATURE_OF_THE_SOUND: Section = {
   ],
 };
 
+const MUSIC_HANDS: Section = {
+  title: 'Music Hands',
+  blocks: [
+    { kind: 'button', text: 'Try it out here', url: 'https://ivancodes.dev/daw/?preset=musichands1' },
+    { kind: 'youtube', id: 'cGj63p7LfAU', title: 'Music Hands' },
+    {
+      kind: 'text',
+      parts: [
+        'Control Ableton, FL Studio and TouchDesigner with your webcam. Music Hands is an open-source virtual MIDI ' +
+          'controller powered by hand tracking.',
+      ],
+    },
+    {
+      kind: 'text',
+      parts: [
+        'It turns a webcam into a gesture-based MIDI controller: it tracks hand positions and gestures (open hand and ' +
+          'fist grip) in real time and maps them to MIDI sliders and triggers for any DAW or creative software on Windows.',
+      ],
+    },
+    { kind: 'text', parts: ['Tools and plugins:'] },
+    {
+      kind: 'list',
+      items: ['Google MediaPipe, for hand tracking.', 'loopMIDI, a virtual MIDI port for Windows.'],
+    },
+    {
+      kind: 'links',
+      items: [
+        { text: 'GitHub', url: 'https://github.com/zhirnovcodes/MusicHands' },
+        { text: 'YouTube', url: 'https://youtu.be/cGj63p7LfAU' },
+        { text: 'MediaPipe', url: 'https://developers.google.com/mediapipe' },
+        { text: 'loopMIDI', url: 'https://www.tobias-erichsen.de/software/loopmidi.html' },
+      ],
+    },
+  ],
+};
+
+const VOLCA_METRONOME: Section = {
+  title: 'Volca Metronome',
+  blocks: [
+    { kind: 'button', text: 'Try it out here', url: 'https://zhirnovcodes.github.io/VolcaMetronomeSite/' },
+    {
+      kind: 'text',
+      parts: [
+        'A clock signal for electronic music instruments. Volca Metronome plays a short single square pulse in a loop, ' +
+          'and the instrument on the other end of the cable follows it as its sync signal.',
+      ],
+    },
+    {
+      kind: 'text',
+      parts: ['I made it to keep my KORG Volca Sample 2 and Volca Drums in time.'],
+    },
+    { kind: 'text', parts: ['How to use it:'] },
+    {
+      kind: 'list',
+      items: [
+        'Open it in the browser on your phone or computer.',
+        'Connect it to your device’s sync input with an AUX cable.',
+        'Set the tempo and volume, and press Play.',
+        'Playing along with other devices? Nudge it into step with the Slow and Fast buttons.',
+      ],
+    },
+    { kind: 'images', items: [{ file: 'volca-metronome.png', alt: 'Volca Metronome' }] },
+    {
+      kind: 'links',
+      items: [
+        { text: 'Try it out', url: 'https://zhirnovcodes.github.io/VolcaMetronomeSite/' },
+        { text: 'GitHub', url: 'https://github.com/zhirnovcodes/volca-metronome' },
+      ],
+    },
+  ],
+};
+
+/** The Let's Make Music page (pages/daw/), in the same order. Its "VST3 plugins" link led here, so it is plain text. */
+const DAW: Section = {
+  title: 'Let’s Make Music!',
+  blocks: [
+    { kind: 'text', parts: ['Lately, my hyperfixation has been making VST3 plugins for electronic music production.'] },
+    { kind: 'headline', text: 'You can see how they work right here in my custom DAW!' },
+    { kind: 'images', items: [{ file: 'daw.gif', from: 'about', alt: 'IvanDAW: synth windows on a teal desktop' }] },
+    {
+      kind: 'text',
+      parts: ['Select a genre you like, or start with an ', { text: 'empty project', url: DAW_LINKS.emptyProject.url }],
+    },
+    { kind: 'genres', items: GENRES.map((g) => ({ label: g.label, icon: g.icon, url: presetUrl(g.preset) })) },
+    {
+      kind: 'text',
+      parts: [
+        { text: 'Note', tone: 'tag' },
+        ': the current version runs best in a ',
+        { text: 'desktop browser', tone: 'warn' },
+        '. The mobile version is a bit laggy and has fewer features (we’re working on it).',
+      ],
+    },
+  ],
+};
+
 export const TOPICS: Record<Topic, readonly Category[]> = {
   music: [
-    { name: 'DAW', projects: [{ name: 'DAW' }] },
+    { name: 'DAW', projects: [{ name: 'DAW', icon: 'daw.svg', sections: [DAW] }] },
     {
       name: 'VST',
       projects: [
@@ -249,7 +359,7 @@ export const TOPICS: Record<Topic, readonly Category[]> = {
         { name: 'Choco Arpegio' },
       ],
     },
-    { name: 'Other', projects: [{ name: 'Music Hands' }, { name: 'Korg Metronome' }] },
+    { name: 'Other', projects: [{ name: 'Music Hands', icon: 'music-hands.svg', sections: [MUSIC_HANDS] }, { name: 'Volca Metronome', icon: 'volca-metronome.svg', sections: [VOLCA_METRONOME] }] },
   ],
   games: [
     {

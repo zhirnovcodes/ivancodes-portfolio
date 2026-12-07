@@ -114,6 +114,23 @@ main { display: flex; gap: 8px; height: 100%; }
   animation: rainbow 3s linear infinite; }
 @keyframes rainbow { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .rainbow { animation: none; } }
+/* DAW: Let's Make Music's blue headline, genre buttons and coloured note words (pages/daw/daw.css). */
+.headline { font-size: 20px; line-height: 19px; color: #0600ff; }
+.tag { color: #b89a00; }
+.warn { color: #ff0000; }
+.genres { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 12px 0 0; }
+.genres li { width: 56px; }
+.view .genres a { display: flex; flex-direction: column; align-items: center; color: #000; text-decoration: none;
+  -webkit-tap-highlight-color: transparent; }
+.genre-face { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--face);
+  box-shadow: var(--raised), 2px 2px 4px rgb(0 0 0 / 0.25); }
+.genre-face img { image-rendering: pixelated; }
+.genres a:active .genre-face { box-shadow: var(--pressed); }
+.genres a:active .genre-face img { transform: translate(1px, 1px); }
+.view .genres a:focus-visible { outline: 0; }
+.genres a:focus-visible .genre-face { outline: 1px dotted #000; outline-offset: -5px; }
+.genres a:hover .genre-label { text-decoration: underline; }
+.genre-label { margin-top: 6px; font-size: 12px; line-height: 11px; text-align: center; }
 .list { padding-left: 18px; list-style: square; }
 .list li + li { margin-top: 4px; }
 .view a { color: var(--link); }

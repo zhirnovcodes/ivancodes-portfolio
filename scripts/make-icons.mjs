@@ -494,6 +494,101 @@ function natureOfTheSound() {
   return g;
 }
 
+/** DAW: Let's Make Music's synth (makeMusic) redrawn at the button's size: panel, keyboard and the note rising from it. */
+function daw() {
+  const g = grid(PW, PH);
+  // Case, lit from the top left.
+  g.rect(0, 10, PW, 14, K);
+  g.rect(1, 11, 20, 12, S);
+  g.rect(1, 11, 20, 1, W);
+  g.rect(1, 11, 1, 12, W);
+  g.rect(20, 12, 1, 11, G);
+  // Panel: a green screen and three knobs.
+  g.rect(2, 12, 6, 3, K);
+  g.rect(3, 13, 4, 1, '#008000');
+  g.set(3, 13, '#00ff00');
+  g.set(5, 13, '#00ff00');
+  for (const [x, c] of [[9, '#ff0000'], [13, '#ffff00'], [17, B]]) {
+    g.rect(x, 12, 3, 3, K);
+    g.set(x + 1, 13, c);
+  }
+  // Keys: white ones two pixels wide, black ones over the gaps (C D E F G A).
+  g.rect(2, 16, 18, 6, K);
+  for (let k = 0; k < 6; k++) g.rect(3 + k * 3, 17, 2, 4, W);
+  for (const k of [0, 1, 3, 4]) g.rect(4 + k * 3, 17, 2, 2, K);
+  // A note above, with a white halo.
+  const note = [
+    [13, 1, 2, 6],
+    [14, 0, 5, 2],
+    [17, 2, 2, 2],
+    [10, 6, 4, 3],
+  ];
+  for (const [x, y, w, h] of note) g.rect(x - 1, y - 1, w + 2, h + 2, W);
+  for (const [x, y, w, h] of note) g.rect(x, y, w, h, K);
+  g.rect(11, 7, 2, 1, B);
+  return g;
+}
+
+/** Music Hands: the hand tracker's white skeleton of an open hand, alone on dark, in its blue box with a blue dot on the palm. */
+function musicHands() {
+  const g = grid(PW, PH);
+  g.rect(0, 0, PW, PH, '#202020');
+  // The box: the button's edge.
+  g.rect(0, 0, PW, 1, B);
+  g.rect(0, PH - 1, PW, 1, B);
+  g.rect(0, 0, 1, PH, B);
+  g.rect(PW - 1, 0, 1, PH, B);
+  // Landmarks: the wrist, then each finger from its root to its tip, spread wide so each finger reads at this size.
+  const wrist = [12, 21];
+  const fingers = [
+    [[8, 19], [5, 16], [3, 13], [2, 10]],
+    [[9, 12], [8, 8], [7, 5], [7, 2]],
+    [[12, 11], [12, 7], [12, 4], [12, 1]],
+    [[15, 12], [16, 8], [16, 5], [17, 2]],
+    [[18, 14], [19, 11], [20, 9], [20, 7]],
+  ];
+  /** Every pixel on the line from a to b. */
+  const line = ([x0, y0], [x1, y1]) => {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++) g.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), W);
+  };
+  // The thumb hangs off the wrist; the palm joins the wrist to the index and little fingers and their roots together.
+  line(wrist, fingers[0][0]);
+  line(wrist, fingers[1][0]);
+  line(wrist, fingers[4][0]);
+  for (let i = 1; i < fingers.length - 1; i++) line(fingers[i][0], fingers[i + 1][0]);
+  for (const f of fingers) for (let i = 0; i < f.length - 1; i++) line(f[i], f[i + 1]);
+  // The dot on the palm.
+  g.rect(13, 15, 2, 2, B);
+  return g;
+}
+
+/** Volca Metronome: an orange pyramid metronome on the app's dark grey, its white pendulum swung to the left. */
+function volcaMetronome() {
+  const g = grid(PW, PH);
+  const O = '#ff8000';
+  g.rect(0, 0, PW, PH, '#202020');
+  // The body: a pyramid, 4 wide at the top, 16 at the foot, with a darker face cut into it.
+  for (let y = 3; y <= 20; y++) {
+    const half = 2 + ((y - 3) * 6) / 17;
+    const l = Math.round(11 - half);
+    const r = Math.round(11 + half) - 1;
+    g.rect(l, y, r - l + 1, 1, O);
+    if (y >= 6 && y <= 17) g.rect(l + 2, y, r - l - 3, 1, '#804000');
+  }
+  g.rect(2, 20, 18, 2, O);
+  g.rect(2, 21, 18, 1, '#804000');
+  // The scale: ticks down the face.
+  for (const y of [8, 11, 14]) g.rect(10, y, 2, 1, '#ffff00');
+  // The pendulum: from its pivot near the foot up past the top, with its weight.
+  const [x0, y0, x1, y1] = [11, 17, 5, 2];
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  for (let i = 0; i <= n; i++) g.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), W);
+  g.rect(6, 6, 3, 2, W);
+  g.rect(10, 17, 3, 1, S);
+  return g;
+}
+
 /** Tutorial: a big blue question mark. */
 function tutorial() {
   const g = grid();
@@ -687,6 +782,9 @@ for (const [name, draw] of [
   ['lost-in-a-cave', lostInACave],
   ['ivan-codes', ivanCodes],
   ['nature-of-the-sound', natureOfTheSound],
+  ['daw', daw],
+  ['music-hands', musicHands],
+  ['volca-metronome', volcaMetronome],
 ]) {
   save(name, draw(), 'pages/work/img');
 }

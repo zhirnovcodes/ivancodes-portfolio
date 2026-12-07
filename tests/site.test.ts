@@ -207,7 +207,12 @@ test("What I'm Working On: every game project shows something, with its pictures
   const projects = [...Object.values(TOPICS).flat().flatMap((c) => c.projects), ...EXPERIENCE];
   const blocks = projects.flatMap((p) => p.sections ?? []).flatMap((s) => s.blocks);
   for (const b of blocks) {
-    if (b.kind === 'images') for (const i of b.items) assert.ok(existsSync(file(i.file)) && i.alt, i.file);
+    if (b.kind === 'images') {
+      for (const i of b.items) {
+        const at = i.from ? new URL(`../pages/${i.from}/img/${i.file}`, import.meta.url) : file(i.file);
+        assert.ok(existsSync(at) && i.alt, i.file);
+      }
+    }
     if (b.kind === 'youtube') assert.match(b.id, /^[\w-]{11}$/);
     if (b.kind === 'vimeo') assert.match(b.id, /^\d+$/);
     if (b.kind === 'video') assert.ok(b.src.startsWith('https://'), b.src);
@@ -215,6 +220,12 @@ test("What I'm Working On: every game project shows something, with its pictures
   assert.ok(blocks.some((b) => b.kind === 'youtube'), 'YouTube plays on the page');
   const needs = TOPICS.games.flatMap((c) => c.projects).find((p) => p.name === 'Little Needs');
   assert.deepEqual(needs?.sections?.map((s) => s.title), ['Little Needs', 'Little Actions']);
+});
+
+test("What I'm Working On: Music's DAW has Let's Make Music's genre buttons", () => {
+  const daw = TOPICS.music.flatMap((c) => c.projects).find((p) => p.name === 'DAW');
+  const genres = daw?.sections?.flatMap((s) => s.blocks).find((b) => b.kind === 'genres');
+  assert.deepEqual(genres?.kind === 'genres' && genres.items.map((g) => g.url), GENRES.map((g) => presetUrl(g.preset)));
 });
 
 test('Work Experience: a desktop icon, and a button with a picture for every game of the old projects page', () => {
