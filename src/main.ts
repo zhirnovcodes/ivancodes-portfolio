@@ -4,11 +4,13 @@ import { DESKTOP, findPage } from './pages.ts';
 import { detectMobile, readMobile, withPage } from './params.ts';
 import { openPlugin } from './pluginWindow.ts';
 import { openWebPage } from './webWindow.ts';
+import { startWallpaper } from './wallpaper.ts';
 
 const mobile = readMobile(location.search, detectMobile);
 document.documentElement.classList.toggle('mobile', mobile);
 
 const desktop = document.querySelector<HTMLElement>('#desktop')!;
+const pauseWallpaper = startWallpaper();
 const hrefFor = (page: string | null) => location.pathname + withPage(location.search, page);
 
 /** The one open canvas. */
@@ -21,6 +23,8 @@ function sync(): void {
   open?.close();
   open = undefined;
   document.title = (page ? pageMeta(page) : HOME_META).documentTitle;
+  // On phones an open page fills the screen: no need to keep painting the wallpaper behind it.
+  pauseWallpaper(mobile && !!page && !(page.kind === 'web' && page.popup));
   if (!page) return;
   const toPage = (id: string) => go(findPage(id)?.id ?? id);
   const close =
