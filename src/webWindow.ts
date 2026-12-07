@@ -1,13 +1,12 @@
 import type { WebPage } from './pages.ts';
 import { pluginSrc } from './params.ts';
 import { readOpen } from './protocol.ts';
-import { createWindow } from './window.ts';
+import { createWindow, type OpenWindow } from './window.ts';
 
 /**
  * Opens one of this repo's HTML pages in an iframe. `onOpen` gets the id of another site page the page links to.
- * The returned function closes the window.
  */
-export function openWebPage(page: WebPage, mobile: boolean, onClose: () => void, onOpen: (id: string) => void): () => void {
+export function openWebPage(page: WebPage, mobile: boolean, onClose: () => void, onOpen: (id: string) => void): OpenWindow {
   const win = createWindow(page.title, mobile, onClose, {
     resizable: !page.popup,
     popup: page.popup,
@@ -37,13 +36,17 @@ export function openWebPage(page: WebPage, mobile: boolean, onClose: () => void,
   // Set before the iframe enters the page, so its history has one entry and Back works.
   const src = new URL(pluginSrc(page.url, mobile, location.href));
   if (page.project) src.searchParams.set('project', page.project);
+  if (page.solo) src.searchParams.set('solo', 'true');
   frame.src = src.href;
   document.body.append(win.root);
   win.setContentSize({ w: page.width, h: page.height });
 
-  return () => {
-    removeEventListener('message', onMessage);
-    frame.remove();
-    win.destroy();
+  return {
+    win,
+    close() {
+      removeEventListener('message', onMessage);
+      frame.remove();
+      win.destroy();
+    },
   };
 }

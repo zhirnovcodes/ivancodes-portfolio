@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { HOME_META, ORIGIN, metaTags, pageMeta } from '../src/meta.ts';
 import { DESKTOP, PAGES, findPage } from '../src/pages.ts';
 import { pluginSrc, readMobile, withPage } from '../src/params.ts';
-import { readOpen, readSize } from '../src/protocol.ts';
+import { activeMessage, readOpen, readSize } from '../src/protocol.ts';
 import { CONTACT_EMAIL, MAX_MESSAGE, readContact } from '../src/contact.ts';
 import { buildEmail, handleContact, type ContactEnv } from '../worker/contact.ts';
 import { GENRES, presetUrl } from '../pages/daw/links.ts';
@@ -30,6 +30,10 @@ test('page: found by any case, unknown ones are ignored', () => {
 test('withPage keeps the mobile parameter', () => {
   assert.equal(withPage('?mobile=true', 'MyMusic'), '?mobile=true&page=MyMusic');
   assert.equal(withPage('?page=MyMusic', null), '');
+});
+
+test('the active message tells a plugin whether its window is on top', () => {
+  assert.deepEqual(activeMessage(false), { type: 'ivancodes:active', active: false });
 });
 
 test('pluginSrc passes the mobile flag', () => {

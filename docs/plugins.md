@@ -47,6 +47,22 @@ if (window.parent !== window) {
 - Send it again if the size changes.
 - Send it in mobile mode too. The size is ignored there, but the message says "ready".
 
+### The active message
+
+Several windows can be open at once on desktop (only the top one is in the URL). The site tells the plugin
+whether its window is the top one:
+
+```js
+addEventListener('message', (e) => {
+  if (e.source !== window.parent || e.data?.type !== 'ivancodes:active') return;
+  setVisualsRunning(e.data.active === true); // false: another window covers this one
+});
+```
+
+- Sent after the site gets the size message, and again on every change. Until then, assume `true`.
+- Pause only what matters while it is seen (visuals), as when the browser is in the background. Music keeps playing.
+- Optional: a plugin that ignores it still works.
+
 ### What the site does
 
 | | Desktop | Mobile |

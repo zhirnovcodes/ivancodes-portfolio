@@ -15,6 +15,13 @@ export function readSize(data: unknown): PluginSize | undefined {
   return { width: Math.ceil(m.width), height: Math.ceil(m.height) };
 }
 
+/**
+ * Site → plugin: `{ type: 'ivancodes:active', active }`. False while another window covers the plugin's; it can then
+ * pause what only matters while it is seen (visuals), as when the browser is in the background. Sent once the plugin
+ * has sent its size, and on every change.
+ */
+export const activeMessage = (active: boolean) => ({ type: 'ivancodes:active', active }) as const;
+
 /** Web page → site: `{ type: 'ivancodes:open', page }` asks the site to open another of its pages. */
 export function readOpen(data: unknown): string | undefined {
   if (typeof data !== 'object' || data === null) return undefined;

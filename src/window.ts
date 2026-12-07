@@ -10,6 +10,15 @@ export interface Win {
   destroy(): void;
 }
 
+/** A page's open window, as src/main.ts keeps it. */
+export interface OpenWindow {
+  readonly win: Win;
+  /** Closes the window and frees everything it used. */
+  close(): void;
+  /** True when the window comes to the top, false when another one covers it. */
+  setActive?(active: boolean): void;
+}
+
 export interface WinOptions {
   /** Desktop: the visitor can drag the bottom edge to change the height. The content scrolls inside. */
   resizable?: boolean;

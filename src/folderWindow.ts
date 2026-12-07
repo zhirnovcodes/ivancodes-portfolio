@@ -1,10 +1,10 @@
 import type { FolderPage } from './pages.ts';
-import { createWindow } from './window.ts';
+import { createWindow, type OpenWindow } from './window.ts';
 
 /**
  * Opens a folder: a small fixed window of icons, each a link to another site page. `onOpen` gets that page's id;
  * `href` gives the link's address, so a middle click or Ctrl+click still opens it in a new tab.
- * The returned function closes the window.
+ * Opening one leaves the folder open, under the new window.
  */
 export function openFolder(
   page: FolderPage,
@@ -12,7 +12,7 @@ export function openFolder(
   onClose: () => void,
   onOpen: (id: string) => void,
   href: (id: string) => string,
-): () => void {
+): OpenWindow {
   const win = createWindow(page.title, mobile, onClose, { popup: true });
   win.root.classList.add('folder');
   const list = document.createElement('nav');
@@ -40,5 +40,5 @@ export function openFolder(
   document.body.append(win.root);
   // The icons decide the size; the window only scales down on a screen too small for them.
   win.setContentSize({ w: list.offsetWidth, h: list.offsetHeight });
-  return () => win.destroy();
+  return { win, close: () => win.destroy() };
 }

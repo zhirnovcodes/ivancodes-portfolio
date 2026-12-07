@@ -1,7 +1,7 @@
 import type { PluginPage } from './pages.ts';
 import { pluginSrc } from './params.ts';
-import { readSize } from './protocol.ts';
-import { createWindow } from './window.ts';
+import { activeMessage, readSize } from './protocol.ts';
+import { createWindow, type OpenWindow } from './window.ts';
 
 /** A plugin that sends no size for this long gets an error message (it can still turn up later). */
 const TIMEOUT_MS = 15_000;
@@ -12,8 +12,8 @@ function pluginUrl(page: PluginPage): string {
   return page.url;
 }
 
-/** Opens the plugin in an iframe. The returned function closes it and frees everything it used. */
-export function openPlugin(page: PluginPage, mobile: boolean, onClose: () => void): () => void {
+/** Opens the plugin in an iframe. */
+export function openPlugin(page: PluginPage, mobile: boolean, onClose: () => void): OpenWindow {
   const win = createWindow(page.title, mobile, onClose);
   const src = pluginSrc(pluginUrl(page), mobile, location.href);
   const origin = new URL(src).origin;
@@ -33,6 +33,10 @@ export function openPlugin(page: PluginPage, mobile: boolean, onClose: () => voi
     frame.style.transform = k < 1 ? `scale(${k})` : '';
   };
 
+  /** Whether the window is on top; the plugin hears it when it is ready, and on every change. */
+  let active = true;
+  const tellActive = () => frame.contentWindow?.postMessage(activeMessage(active), origin);
+
   const timer = setTimeout(() => {
     status.textContent = `${page.title} could not be loaded. Please try again later.`;
   }, TIMEOUT_MS);
@@ -44,6 +48,7 @@ export function openPlugin(page: PluginPage, mobile: boolean, onClose: () => voi
     clearTimeout(timer);
     status.remove();
     frame.classList.remove('loading');
+    tellActive();
     if (!mobile) {
       frame.style.width = `${size.width}px`;
       frame.style.height = `${size.height}px`;
@@ -57,11 +62,19 @@ export function openPlugin(page: PluginPage, mobile: boolean, onClose: () => voi
   document.body.append(win.root);
   win.setContentSize({ w: 300, h: 90 });
 
-  return () => {
-    clearTimeout(timer);
-    removeEventListener('message', onMessage);
-    // Removing the iframe destroys its document: audio, workers, WebGL and memory go with it.
-    frame.remove();
-    win.destroy();
+  return {
+    win,
+    close() {
+      clearTimeout(timer);
+      removeEventListener('message', onMessage);
+      // Removing the iframe destroys its document: audio, workers, WebGL and memory go with it.
+      frame.remove();
+      win.destroy();
+    },
+    setActive(on) {
+      if (on === active) return;
+      active = on;
+      tellActive();
+    },
   };
 }

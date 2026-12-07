@@ -41,6 +41,8 @@ body { font: 14px/1.2 'W95FA', 'MS Sans Serif', Tahoma, sans-serif; color: #000;
 .window { position: fixed; left: 0; top: 0; box-sizing: border-box; padding: 8px; background: var(--face); box-shadow: var(--raised); }
 .titlebar { height: 23px; margin-bottom: 8px; padding: 0 3px 0 8px; display: flex; align-items: center; background: var(--title);
   color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; cursor: default; }
+/* A window another one covers: Win95's grey title bar. */
+.window.inactive .titlebar { background: #808080; color: #c0c0c0; }
 .titlebar h2 { flex: 1; min-width: 0; margin: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .close { flex: none; display: grid; place-items: center; width: 18px; height: 17px; padding: 0; border: 0; border-radius: 0;
   color: #000; background: var(--face); box-shadow: var(--raised); cursor: pointer; }
